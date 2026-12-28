@@ -98,6 +98,17 @@ public class Kiyafet
             ".BB..BB.") { KulakBoyu = 0 },
     };
 
+    static readonly Kiyafet Bos = new Kiyafet("yok", 0, 0);
+    static readonly string[] Ingilizce = { "Santa hat", "Party hat", "Crown", "Wizard hat", "Cowboy hat", "Chef hat", "Beanie", "Headphones", "Sunglasses", "Flower", "Sprout", "Graduation cap", "Bunny ears" }; // Hepsi ile aynı sırada
+    public string Gorunen { get { int i = Array.IndexOf(Hepsi, this); return i < 0 ? Dil.T("Kıyafetsiz", "No outfit") : Dil.T(Ad, Ingilizce[i]); } }
+
+    /// Kullanıcının gardıroptan seçtiği, seçmediyse o günün sürprizi.
+    public static Kiyafet Giyilen(Ayar a, DateTime gun)
+    {
+        if (a.kiyafet == "yok") return Bos;
+        return Hepsi.FirstOrDefault(k => k.Ad == a.kiyafet) ?? Sec(gun);
+    }
+
     static Kiyafet Bul(string ad) { return Hepsi.First(k => k.Ad == ad); }
 
     static Kiyafet Cek(DateTime gun, int kay)

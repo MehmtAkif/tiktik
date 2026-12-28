@@ -184,6 +184,49 @@ public class AyarPenceresi : Pencerecik
     }
 }
 
+/// Kıyafetler Tiktik'in üstünde görünür, tıklanan hemen giyilir.
+public class Gardirop : Pencerecik
+{
+    public Gardirop(Widget w, Action kapandi) : base(w, kapandi) { }
+
+    protected override void Doldur()
+    {
+        var a = widget.Ayar;
+        ad.Text = Dil.T("Gardırop", "Wardrobe");
+        var raf = new WrapPanel { Width = 410, HorizontalAlignment = HorizontalAlignment.Center };
+        string grup = Guid.NewGuid().ToString();
+        Ekle(raf, grup, "", Dil.T("Sürpriz", "Surprise"), Dil.T("Her gün başka bir kıyafet", "A different outfit every day"));
+        Ekle(raf, grup, "yok", null, null);
+        foreach (var k in Kiyafet.Hepsi) Ekle(raf, grup, k.Ad, null, null);
+        icerik.Children.Add(raf);
+        var g = Anahtar(Dil.T("Bugün gözlük taksın", "Wear glasses today"), Dil.T("Sınav günlerinde kendisi takar.", "Tiktik puts them on by itself on exam days."), widget.GozlukVar, widget.GozlukAyarla);
+        g.Margin = new Thickness(0, 8, 0, 0);
+        icerik.Children.Add(g);
+    }
+
+    void Ekle(Panel raf, string grup, string deger, string yazi, string ipucu)
+    {
+        var a = widget.Ayar;
+        var k = Kiyafet.Giyilen(new Ayar { kiyafet = deger }, Widget.Bugun());
+        if (yazi == null) yazi = k.Gorunen;
+        var c = new Canvas { Width = 48, Height = 50 };
+        RenderOptions.SetEdgeMode(c, EdgeMode.Aliased);
+        var t = Tiktik.Resim(a, k, "", 4, 4);
+        t.RenderTransform = new ScaleTransform(3, 3); Canvas.SetTop(t, 19);
+        c.Children.Add(t);
+        var y = Widget.Yazi(yazi, 11, "Soluk", new Thickness(0, 5, 0, 0));
+        y.TextAlignment = TextAlignment.Center;
+        // beyaz şapkalar açık temada, koyular koyu temada kaybolmasın diye orta ton zemin
+        var zemin = new Border { Background = new SolidColorBrush(Color.FromRgb(0x33, 0x47, 0x5B)), CornerRadius = new CornerRadius(8), Padding = new Thickness(11, 3, 11, 5), Child = c };
+        var ic = new StackPanel(); ic.Children.Add(zemin); ic.Children.Add(y);
+        var d = new RadioButton { GroupName = grup, Content = ic, IsChecked = (a.kiyafet ?? "") == deger, ToolTip = ipucu };
+        d.SetResourceReference(FrameworkElement.StyleProperty, "KiyafetSec");
+        AutomationProperties.SetName(d, yazi);
+        d.Checked += delegate { a.kiyafet = deger; widget.TiktikGorunusu(); };
+        raf.Children.Add(d);
+    }
+}
+
 public class Tanitim : Pencerecik
 {
     const int SayfaSayisi = 4;
@@ -293,7 +336,7 @@ public class Tanitim : Pencerecik
 
     void SahneCiz(Canvas c, string esya, double solKolY, double sagKolY, string[] yaninda)
     {
-        Koy(c, Tiktik.Resim(widget.Ayar, Kiyafet.Sec(Widget.Bugun()), esya, solKolY, sagKolY), 200 - 8 * 6, 116 - 10 * 6, 6);
+        Koy(c, Tiktik.Resim(widget.Ayar, Kiyafet.Giyilen(widget.Ayar, Widget.Bugun()), esya, solKolY, sagKolY), 200 - 8 * 6, 116 - 10 * 6, 6);
         if (yaninda != null)
         {
             foreach (var p in new[] { new[] { 96, 44, 3 }, new[] { 286, 30, 4 }, new[] { 322, 72, 3 } })

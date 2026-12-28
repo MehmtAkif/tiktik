@@ -55,7 +55,10 @@ public class Ayar
     public bool hatirlat { get; set; }       // su ve esneme hatırlatsın mı
     public string karakter { get; set; }     // "kulakli" ya da "eski" (Karakter.cs)
     public string tiktikRengi { get; set; }  // Karakter.Renkler'deki anahtar
-    public Ayar() { gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; }
+    public string kiyafet { get; set; }      // "" her gün değişir, "yok" çıplak, yoksa Kiyafet.Ad
+    public string gozlukGunu { get; set; }   // gözlüğün elle değiştirildiği gün; ertesi gün kendi kuralına döner
+    public bool gozlukTak { get; set; }
+    public Ayar() { gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; kiyafet = gozlukGunu = ""; }
 }
 
 public static class Program
@@ -413,12 +416,30 @@ public class Widget
     internal Ayar Ayar { get { return ayar; } }
     AyarPenceresi ayarlar;
     Tanitim tanitim;
+    Gardirop gardirop;
     bool ilkAcilis;
 
     void AyarlarAc()
     {
         if (ayarlar == null) ayarlar = new AyarPenceresi(this, delegate { ayarlar = null; BellegiBirak(); });
         ayarlar.Goster();
+    }
+
+    internal void GardiropAc()
+    {
+        if (gardirop == null) gardirop = new Gardirop(this, delegate { gardirop = null; BellegiBirak(); });
+        gardirop.Goster();
+    }
+
+    static string BugunYazi { get { return Bugun().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); } }
+
+    /// Sınav günü kendiliğinden takar; elle takılıp çıkarılması yalnız o gün geçerlidir.
+    public bool GozlukVar { get { return ayar.gozlukGunu == BugunYazi ? ayar.gozlukTak : sinavGunu; } }
+
+    internal void GozlukAyarla(bool tak)
+    {
+        ayar.gozlukGunu = BugunYazi; ayar.gozlukTak = tak;
+        TiktikGorunusu();
     }
 
     internal void TanitimAc()
@@ -452,7 +473,7 @@ public class Widget
         Ciz();
         if (takvim != null) takvim.MetinleriKur();
         // Seçilen düğme kendi olayı içinde silinmesin diye bir sonraki turda
-        Sonra(delegate { if (ayarlar != null) ayarlar.Ciz(); if (tanitim != null) tanitim.Ciz(); });
+        Sonra(delegate { if (ayarlar != null) ayarlar.Ciz(); if (tanitim != null) tanitim.Ciz(); if (gardirop != null) gardirop.Ciz(); });
     }
 
     internal void TiktikGorunusu()
@@ -680,6 +701,10 @@ public class Widget
     {
         var m = new ContextMenu();
         m.Items.Add(Oge(Dil.T("Haftalık takvim", "Weekly calendar"), TakvimAc));
+        m.Items.Add(Oge(Dil.T("Gardırop", "Wardrobe"), GardiropAc));
+        if (Kiyafet.Giyilen(ayar, Bugun()).Ad != "Güneş gözlüğü")
+            m.Items.Add(Oge(GozlukVar ? Dil.T("Gözlüğü çıkar", "Take off the glasses") : Dil.T("Gözlük tak", "Put on glasses"),
+                delegate { GozlukAyarla(!GozlukVar); if (gardirop != null) gardirop.Ciz(); }));
         m.Items.Add(Oge(Dil.T("Ayarlar", "Settings"), AyarlarAc));
         m.Items.Add(new Separator());
         m.Items.Add(Oge(Dil.T("Kapat", "Quit"), delegate { kapaniyor = true; Application.Current.Shutdown(); }));
@@ -719,7 +744,6 @@ public class Widget
     bool suBekliyor, sinavGunu, calismaGunu;
     List<DateTime> yayinAnlari = new List<DateTime>();
     public bool SuBekliyor { get { return suBekliyor; } }
-    public bool SinavGunu { get { return sinavGunu; } }
     public bool CalismaGunu { get { return calismaGunu; } }
     public bool Dolassin { get { return ayar.dolassin; } }
     public bool DansEtsin { get { return ayar.dans; } }

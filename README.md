@@ -25,7 +25,7 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 - Reads a book on days with a "study" task, and wears glasses on exam day (`Study #Exam December 30`).
 - Reminds you to stretch, and to drink water if "drink water" is on your list.
 
-A new outfit every day, and eight colors to choose from:
+A new outfit every day, or pick one yourself: right-click Tiktik and open the Wardrobe. There are 13 outfits and eight colors:
 
 <img src="images/outfits.gif" width="200" alt="Tiktik in different outfits and colors">
 

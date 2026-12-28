@@ -179,7 +179,7 @@ public class Tiktik
     }
 
     public void Kapat() { bitti = true; Hizlan(0); cekmeBak.Stop(); tekTik.Stop(); muzikBak.Stop(); yilbasi.Stop(); Ses.Birak(); if (fisek != null) fisek.Kapat(); if (kartopu != null) kartopu.Kapat(); pencere.Close(); }
-    public void Giyin() { partide = PartiZamani(Simdi()); giydigi = Kiyafet.Sec(partide ? new DateTime(2027, 1, 1) : Widget.Bugun()); Giydir(parca, kiyafet, widget.Ayar, giydigi); Poz(); }
+    public void Giyin() { partide = PartiZamani(Simdi()); giydigi = Kiyafet.Giyilen(widget.Ayar, partide ? new DateTime(2027, 1, 1) : Widget.Bugun()); Giydir(parca, kiyafet, widget.Ayar, giydigi); Poz(); }
     public void Ipucu(string s)
     {
         var tut = (FrameworkElement)((Grid)pencere.Content).Children[0];
@@ -862,8 +862,8 @@ public class Tiktik
         Koy(solKol, skx, sky, 2, skh); Koy(sagKol, sax, say, 2, sah);
         Koy(solGoz, 4 + gozX, gozY, 1, gozH); Koy(sagGoz, 11 + gozX, gozY, 1, gozH);
         solGoz.Visibility = sagGoz.Visibility = gozGizle ? Visibility.Hidden : Visibility.Visible;
-        bool sinav = widget.SinavGunu && hal != Hal.Sersem && hal != Hal.Uyan && hal != Hal.Sevil;
-        GozlukTak(parca, sinav && giydigi != null && giydigi.Ad != "Güneş gözlüğü");
+        bool gozluk = widget.GozlukVar && hal != Hal.Sersem && hal != Hal.Uyan && hal != Hal.Sevil;
+        GozlukTak(parca, gozluk && giydigi != null && giydigi.Ad != "Güneş gözlüğü");
         if (e != esyaAdi) { esyaAdi = e; EsyaCiz(esya, e); }
 
         var m = Matrix.Identity;
