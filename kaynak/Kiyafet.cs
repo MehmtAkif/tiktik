@@ -1,0 +1,149 @@
+// Tiktik'in kıyafetleri. Gövde 16x10 piksel, başının üstü y=0, gözleri x=4 ve x=11, y=2-3.
+// Yeni kıyafet: aşağıya bir satır ekle (ad, sol x, üst y, satırlar). "." boş, harfler Renkler'de.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+public class Kiyafet
+{
+    public string Ad; public int X, Y; public string[] Satirlar;
+    public int KulakBoyu = 1; // kulaklı Tiktik'in kulağı bu kıyafetle kaç piksel uzun; 0 ise görünmez
+    Kiyafet(string ad, int x, int y, params string[] s) { Ad = ad; X = x; Y = y; Satirlar = s; }
+
+    static readonly Dictionary<char, string> Renkler = new Dictionary<char, string>
+    {
+        {'K',"#C8443C"},{'B',"#F7F4EC"},{'S',"#262624"},{'Y',"#E9B949"},{'M',"#5B8DB8"},{'C',"#A9D3E5"},{'G',"#6A9A5B"},
+        {'P',"#E39AB0"},{'L',"#8A6FB0"},{'N',"#8B5E3C"},{'A',"#C79A63"},{'T',"#A8A59B"},{'D',"#54627A"},{'V',"#5A4798"},
+    };
+
+    public static readonly Kiyafet[] Hepsi =
+    {
+        new Kiyafet("Noel şapkası", 2, -5,
+            ".....KKKK...",
+            "....KKKKKKK.",
+            "...KKKKKK.BB",
+            "..KKKKKKK.BB",
+            ".BBBBBBBBBB.") { KulakBoyu = 3 },
+        new Kiyafet("Parti şapkası", 5, -6,
+            "..YY..",
+            "..MM..",
+            "..PP..",
+            ".MMMM.",
+            ".PPPP.",
+            "MMMMMM") { KulakBoyu = 2 },
+        new Kiyafet("Taç", 4, -4,
+            "Y..YY..Y",
+            "YY.YY.YY",
+            "YYKYYMYY",
+            "YYYYYYYY") { KulakBoyu = 2 },
+        new Kiyafet("Sihirbaz şapkası", 2, -6,
+            "......LL....",
+            ".....LLL....",
+            "....LYLL....",
+            "....LLLLL...",
+            "...LLLYLL...",
+            ".LLLLLLLLLL.") { KulakBoyu = 3 },
+        new Kiyafet("Kovboy şapkası", 1, -4,
+            "....NN..NN....",
+            "....NNNNNN....",
+            "N...AAAAAA...N",
+            "NNNNNNNNNNNNNN") { KulakBoyu = 3 },
+        new Kiyafet("Aşçı şapkası", 4, -5,
+            ".BBB.BB.",
+            "BBBBBBBB",
+            "BBBBBBBB",
+            ".BBBBBB.",
+            ".TTTTTT.") { KulakBoyu = 2 },
+        new Kiyafet("Bere", 3, -5,
+            "....BB....",
+            "....BB....",
+            "..MMMMMM..",
+            ".MMCMMCMM.",
+            ".BBBBBBBB.") { KulakBoyu = 2 },
+        new Kiyafet("Kulaklık", 1, -2,
+            "...TTTTTTTT...",
+            "..T........T..",
+            ".T..........T.",
+            "MM..........MM",
+            "MM..........MM",
+            "MM..........MM"),
+        new Kiyafet("Güneş gözlüğü", 2, 1,
+            ".SSSSSSSSSS.",
+            ".SCSS..SCSS.",
+            ".SSSS..SSSS.",
+            "..SS....SS.."),
+        new Kiyafet("Çiçek", 9, -4,
+            ".P.P.",
+            "PPYPP",
+            ".PPP.",
+            "..G.."),
+        new Kiyafet("Filiz", 5, -4,
+            "GG..GG",
+            ".GGGG.",
+            "..GG..",
+            "..GG..") { KulakBoyu = 2 },
+        new Kiyafet("Mezuniyet kepi", 2, -4,
+            ".....DD.....",
+            "..DDDDDDDD..",
+            "DDDDDDDDDDDD",
+            "..DDDDDDDD.Y") { KulakBoyu = 4 },
+        new Kiyafet("Tavşan kulakları", 4, -5,
+            ".BB..BB.",
+            ".BP..PB.",
+            ".BP..PB.",
+            ".BP..PB.",
+            ".BB..BB.") { KulakBoyu = 0 },
+    };
+
+    static Kiyafet Bul(string ad) { return Hepsi.First(k => k.Ad == ad); }
+
+    static Kiyafet Cek(DateTime gun, int kay)
+    {
+        if (gun.Month == 12 && gun.Day == 31) return Bul("Noel şapkası");
+        if (gun.Month == 1 && gun.Day == 1) return Bul("Parti şapkası");
+        var havuz = Hepsi.Where(k => gun.Month == 12 || k.Ad != "Noel şapkası").ToList();
+        int d = (int)(gun.Date - new DateTime(2026, 1, 1)).TotalDays;
+        int n = havuz.Count, tur = (int)Math.Floor(d / (double)n);
+        var r = new Random(tur * 7919 + 17);   // her turda hepsi birer kez, sırası karışık
+        for (int i = n - 1; i > 0; i--) { int j = r.Next(i + 1); var t = havuz[i]; havuz[i] = havuz[j]; havuz[j] = t; }
+        return havuz[(d - tur * n + kay) % n];
+    }
+
+    /// O günün kıyafeti: aynı gün hep aynı, komşu günlerde farklı.
+    public static Kiyafet Sec(DateTime gun)
+    {
+        var k = Cek(gun, 0);
+        if (gun.Day == 31 && gun.Month == 12 || gun.Day == 1 && gun.Month == 1) return k;
+        for (int i = 1; i < 4 && (k == Cek(gun.AddDays(-1), 0) || k == Cek(gun.AddDays(1), 0)); i++) k = Cek(gun, i);
+        return k;
+    }
+
+    /// Kulaklı Tiktik lila olabildiği için mor kumaş onda daha koyudur.
+    public void Giydir(Canvas c, bool koyuMor)
+    {
+        c.Children.Clear();
+        Ekle(c, X, Y, koyuMor ? Satirlar.Select(s => s.Replace('L', 'V')).ToArray() : Satirlar);
+    }
+
+    /// Harflerle yazılmış piksel resmini verilen yere çizer.
+    public static void Ekle(Canvas c, int solX, int ustY, params string[] satirlar)
+    {
+        for (int y = 0; y < satirlar.Length; y++)
+            for (int x = 0; x < satirlar[y].Length; )
+            {
+                char h = satirlar[y][x];
+                int son = x;
+                while (son < satirlar[y].Length && satirlar[y][son] == h) son++;
+                if (h != '.')
+                {
+                    var p = new Rectangle { Width = son - x, Height = 1, Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(Renkler[h])) };
+                    Canvas.SetLeft(p, solX + x); Canvas.SetTop(p, ustY + y);
+                    c.Children.Add(p);
+                }
+                x = son;
+            }
+    }
+}

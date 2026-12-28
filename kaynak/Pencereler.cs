@@ -1,0 +1,313 @@
+// Ayarlar penceresi ve ilk açılıştaki tanıtım.
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+/// İki pencerenin ortak çerçevesi: başlık, kapatma düğmesi, altında içerik.
+public abstract class Pencerecik
+{
+    protected readonly Widget widget;
+    protected readonly Window pencere;
+    protected readonly StackPanel icerik;
+    protected readonly TextBlock ad;
+    readonly Button kapat;
+
+    protected Pencerecik(Widget w, Action kapandi)
+    {
+        widget = w;
+        pencere = (Window)Program.XamlOku("Ayarlar.xaml");
+        icerik = (StackPanel)pencere.FindName("Icerik");
+        ad = (TextBlock)pencere.FindName("Ad");
+        kapat = (Button)pencere.FindName("Kapat");
+        kapat.Click += delegate { pencere.Close(); };
+        ((Grid)pencere.FindName("Baslik")).MouseLeftButtonDown += delegate { try { pencere.DragMove(); } catch (InvalidOperationException) { } };
+        pencere.PreviewKeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Escape) { e.Handled = true; pencere.Close(); } };
+        pencere.Closed += delegate { kapandi(); };
+    }
+
+    public void Goster()
+    {
+        if (!pencere.IsVisible) { Ciz(); pencere.Show(); }
+        pencere.Activate();
+    }
+
+    /// Dil değişince de çağrılır.
+    public void Ciz()
+    {
+        string s = Dil.T("Kapat", "Close");
+        kapat.ToolTip = s; AutomationProperties.SetName(kapat, s);
+        icerik.Children.Clear();
+        Doldur();
+    }
+
+    protected abstract void Doldur();
+
+    // ---------- ortak parçalar ----------
+
+    protected static CheckBox Anahtar(string metin, string aciklama, bool acik, Action<bool> degisti)
+    {
+        var ic = new StackPanel();
+        ic.Children.Add(Widget.Yazi(metin, 13.5, "Yazi", new Thickness(0)));
+        if (aciklama != null) ic.Children.Add(Widget.Yazi(aciklama, 12, "Soluk", new Thickness(0, 1, 0, 0)));
+        var k = new CheckBox { IsChecked = acik, Content = ic };
+        k.SetResourceReference(FrameworkElement.StyleProperty, "Anahtar");
+        AutomationProperties.SetName(k, metin);
+        k.Checked += delegate { degisti(true); };
+        k.Unchecked += delegate { degisti(false); };
+        return k;
+    }
+
+    /// Yan yana seçenekler; değer ve görünen ad sırayla verilir.
+    protected static FrameworkElement Secenekler(string metin, string secili, Action<string> degisti, params string[] degerAd)
+    {
+        var sira = new StackPanel { Orientation = Orientation.Horizontal };
+        string grup = Guid.NewGuid().ToString();
+        for (int i = 0; i < degerAd.Length; i += 2)
+        {
+            string deger = degerAd[i];
+            var r = new RadioButton { Content = degerAd[i + 1], GroupName = grup, IsChecked = deger == secili };
+            r.SetResourceReference(FrameworkElement.StyleProperty, "Secenek");
+            AutomationProperties.SetName(r, metin + ": " + degerAd[i + 1]);
+            r.Checked += delegate { degisti(deger); };
+            sira.Children.Add(r);
+        }
+        var cerceve = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(2), Child = sira, HorizontalAlignment = HorizontalAlignment.Right };
+        cerceve.SetResourceReference(Border.BackgroundProperty, "Ustunde");
+        var satir = new DockPanel { Margin = new Thickness(8, 5, 8, 5), LastChildFill = false };
+        var t = Widget.Yazi(metin, 13.5, "Yazi", new Thickness(0));
+        t.VerticalAlignment = VerticalAlignment.Center;
+        DockPanel.SetDock(cerceve, Dock.Right);
+        satir.Children.Add(cerceve); satir.Children.Add(t);
+        return satir;
+    }
+
+    protected static Button Dugme(string metin, string bicim, Action is_)
+    {
+        var b = new Button { Content = metin };
+        b.SetResourceReference(FrameworkElement.StyleProperty, bicim);
+        b.Click += delegate { is_(); };
+        return b;
+    }
+
+    protected FrameworkElement DilSecenegi()
+    {
+        return Secenekler(Dil.T("Dil", "Language"), widget.Ayar.dil, delegate(string d) { widget.Ayar.dil = d; widget.DilDegisti(); },
+            "windows", Dil.T("Windows ile aynı", "Same as Windows"), "tr", "Türkçe", "en", "English");
+    }
+
+    /// Yan yana renk yuvarlakları; seçilen renk hemen Tiktik'e geçer.
+    protected FrameworkElement TiktikRengi(Action sonra)
+    {
+        var a = widget.Ayar;
+        var sira = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, -5, 0) };
+        string grup = Guid.NewGuid().ToString(), metin = Dil.T("Tiktik'in rengi", "Tiktik's color");
+        foreach (var r in Karakter.Renkler)
+        {
+            string anahtar = r[0], renkAdi = Dil.T(r[2], r[3]);
+            var d = new RadioButton { GroupName = grup, IsChecked = Karakter.Secili(a) == r, ToolTip = renkAdi,
+                Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(r[1])) };
+            d.SetResourceReference(FrameworkElement.StyleProperty, "RenkSec");
+            AutomationProperties.SetName(d, metin + ": " + renkAdi);
+            d.Checked += delegate { a.tiktikRengi = anahtar; widget.TiktikGorunusu(); if (sonra != null) sonra(); };
+            sira.Children.Add(d);
+        }
+        var satir = new DockPanel { Margin = new Thickness(8, 5, 8, 5), LastChildFill = false };
+        var t = Widget.Yazi(metin, 13.5, "Yazi", new Thickness(0));
+        t.VerticalAlignment = VerticalAlignment.Center;
+        DockPanel.SetDock(sira, Dock.Right);
+        satir.Children.Add(sira); satir.Children.Add(t);
+        return satir;
+    }
+
+    protected CheckBox AcilisAnahtari()
+    {
+        return Anahtar(Dil.T("Bilgisayar açılınca başlasın", "Start when the computer starts"), null, Widget.AcilistaBaslar, widget.AcilisAyarla);
+    }
+
+    protected CheckBox GezmeAnahtari()
+    {
+        return Anahtar(Dil.T("Tiktik gezsin", "Let Tiktik wander"), Dil.T("Kapalıyken durduğu yerde kalır.", "When off, it stays where it is."),
+            widget.Ayar.dolassin, delegate(bool a) { widget.Ayar.dolassin = a; widget.AyarKaydet(); });
+    }
+
+    protected CheckBox DansAnahtari()
+    {
+        return Anahtar(Dil.T("Müzikte dans etsin", "Dance to music"), Dil.T("Spotify gibi müzik programlarında. Ses kaydedilmez.", "With music apps such as Spotify. Nothing is recorded."),
+            widget.Ayar.dans, delegate(bool a) { widget.Ayar.dans = a; widget.AyarKaydet(); });
+    }
+}
+
+public class AyarPenceresi : Pencerecik
+{
+    FrameworkElement renkSatiri;
+
+    public AyarPenceresi(Widget w, Action kapandi) : base(w, kapandi) { }
+
+    protected override void Doldur()
+    {
+        var a = widget.Ayar;
+        ad.Text = Dil.T("Ayarlar", "Settings");
+        icerik.Children.Add(DilSecenegi());
+        icerik.Children.Add(Secenekler(Dil.T("Tema", "Theme"), a.gorunum, delegate(string d) { a.gorunum = d; widget.AyarKaydet(); widget.RenkleriKur(); },
+            "windows", Dil.T("Windows ile aynı", "Same as Windows"), "acik", Dil.T("Açık", "Light"), "koyu", Dil.T("Koyu", "Dark")));
+        icerik.Children.Add(AcilisAnahtari());
+        icerik.Children.Add(Anahtar(Dil.T("Hep üstte dursun", "Always on top"), Dil.T("Kapalıyken pencerelerin arkasında kalır.", "When off, it stays behind other windows."),
+            a.ustte, delegate(bool x) { a.ustte = x; widget.AyarKaydet(); widget.KatmanKur(); }));
+        icerik.Children.Add(Widget.Yazi("Tiktik", 12, "Soluk", new Thickness(8, 12, 8, 3)));
+        if (Karakter.EskiVar)
+            icerik.Children.Add(Secenekler(Dil.T("Görünüş", "Look"), Karakter.Kulakli(a) ? "kulakli" : "eski", delegate(string d)
+            {
+                a.karakter = d; widget.TiktikGorunusu();
+                renkSatiri.Visibility = d == "kulakli" ? Visibility.Visible : Visibility.Collapsed;
+            }, "eski", Dil.T("Eski", "Classic"), "kulakli", Dil.T("Kulaklı", "With ears")));
+        renkSatiri = TiktikRengi(null);
+        renkSatiri.Visibility = Karakter.Kulakli(a) ? Visibility.Visible : Visibility.Collapsed;
+        icerik.Children.Add(renkSatiri);
+        icerik.Children.Add(GezmeAnahtari());
+        icerik.Children.Add(DansAnahtari());
+        icerik.Children.Add(Anahtar(Dil.T("Hatırlatma yapsın", "Give reminders"),
+            Dil.T("Bir saat aralıksız oturunca esnemeyi, listende “su iç” varsa suyu.", "To stretch after an hour of sitting, and to drink water if “drink water” is on your list."),
+            a.hatirlat, delegate(bool x) { a.hatirlat = x; widget.AyarKaydet(); }));
+
+        var alt = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        var t = Dugme(Dil.T("Tanıtımı göster", "Show the intro"), "SadeDugme", delegate { pencere.Close(); widget.TanitimAc(); });
+        var k = Dugme(Dil.T("Listenin klasörünü aç", "Open the list folder"), "SadeDugme", delegate { try { Process.Start("explorer.exe", "\"" + widget.Klasor.TrimEnd('\\') + "\""); } catch { } });
+        t.Padding = k.Padding = new Thickness(8, 5, 8, 5);
+        alt.Children.Add(t); alt.Children.Add(k);
+        icerik.Children.Add(alt);
+    }
+}
+
+public class Tanitim : Pencerecik
+{
+    const int SayfaSayisi = 4;
+    Action sahne; // üstteki resmi yeniden çizer
+    int sayfa;
+
+    public Tanitim(Widget w, Action kapandi) : base(w, kapandi)
+    {
+        pencere.PreviewKeyDown += delegate(object s, KeyEventArgs e)
+        {
+            if (e.Key == Key.Right && sayfa < SayfaSayisi - 1 && !(Keyboard.FocusedElement is RadioButton)) { e.Handled = true; Git(1); }
+            else if (e.Key == Key.Left && sayfa > 0 && !(Keyboard.FocusedElement is RadioButton)) { e.Handled = true; Git(-1); }
+        };
+    }
+
+    void Git(int yon) { sayfa += yon; Ciz(); }
+
+    protected override void Doldur()
+    {
+        var s = new StackPanel { Height = 172, Margin = new Thickness(8, 14, 8, 0) }; // boy sabit: sayfa değişince pencere oynamasın
+        if (sayfa == 0)
+        {
+            ad.Text = Dil.T("Merhaba, ben Tiktik", "Hi, I'm Tiktik");
+            Sahne("", 4, 0, null);
+            s.Children.Add(Metin(Dil.T("Masaüstünde yaşarım, yapılacaklarını da ben tutarım. Nasıl çalıştığımı kısaca göstereyim.",
+                "I live on your desktop and keep your to-do list. Let me show you how I work.")));
+            var d = DilSecenegi(); d.Margin = new Thickness(0, 14, 0, 0);
+            s.Children.Add(d);
+            if (Karakter.Kulakli(widget.Ayar)) { var r = TiktikRengi(delegate { sahne(); }); r.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(r); }
+        }
+        else if (sayfa == 1)
+        {
+            ad.Text = Dil.T("İşini yaz, bitince tik at", "Write it down, tick it off");
+            Sahne("sevinc", 1, 1, null);
+            s.Children.Add(Satir(Dil.T("Eklemek için", "To add"), Dil.T("panelin altındaki kutuya yaz, Enter'a bas.", "type in the box under the list and press Enter.")));
+            s.Children.Add(Satir(Dil.T("Başka gün için", "For another day"), Dil.T("yazarken çıkan “Bugün” düğmesine bas.", "click the “Today” button that shows up as you type.")));
+            s.Children.Add(Satir(Dil.T("Not için", "For a note"), Dil.T("sonuna # koy: Ödevi bitir #Matematik", "end with a #: Finish homework #Math")));
+            s.Children.Add(Satir(Dil.T("Bütün hafta için", "For the whole week"), Dil.T("takvimi aç, işleri günler arasında sürükle.", "open the calendar and drag tasks between days.")));
+        }
+        else if (sayfa == 2)
+        {
+            ad.Text = Dil.T("Bana dokunabilirsin", "You can play with me");
+            Sahne("", 1, 1, new[] { ".K.K.", "KKKKK", "KKKKK", ".KKK.", "..K.." });
+            s.Children.Add(Satir(Dil.T("Tek tık", "Click"), Dil.T("listeyi açar ya da küçültür.", "opens or closes the list.")));
+            s.Children.Add(Satir(Dil.T("Çift tık", "Double-click"), Dil.T("beni sevindirir.", "makes me happy.")));
+            s.Children.Add(Satir(Dil.T("Tut ve savur", "Grab and throw"), Dil.T("uçar, bir yere inerim. Klasörlerinin üstüne de otururum.", "sends me flying. I like sitting on your folders too.")));
+            s.Children.Add(Satir(Dil.T("Sağ tık", "Right-click"), Dil.T("takvimi ve ayarları açar.", "opens the calendar and settings.")));
+        }
+        else
+        {
+            ad.Text = Dil.T("Son birkaç seçim", "A few last choices");
+            Sahne("kulaklik", 6, 6, null);
+            s.Margin = new Thickness(0, 14, 0, 0);
+            s.Children.Add(AcilisAnahtari()); s.Children.Add(GezmeAnahtari()); s.Children.Add(DansAnahtari());
+        }
+        icerik.Children.Add(s);
+
+        var alt = new Grid { Margin = new Thickness(8, 14, 8, 2) };
+        var noktalar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        for (int i = 0; i < SayfaSayisi; i++)
+        {
+            var n = new Ellipse { Width = 7, Height = 7, Margin = new Thickness(0, 0, 7, 0) };
+            n.SetResourceReference(Shape.FillProperty, i == sayfa ? "Vurgu" : "Kutu");
+            noktalar.Children.Add(n);
+        }
+        AutomationProperties.SetName(noktalar, Dil.T("Sayfa ", "Page ") + (sayfa + 1) + "/" + SayfaSayisi);
+        alt.Children.Add(noktalar);
+        var sag = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        if (sayfa > 0)
+        {
+            var g = Dugme(Dil.T("Geri", "Back"), "SadeDugme", delegate { Git(-1); });
+            g.FontSize = 13.5; g.Padding = new Thickness(14, 7, 14, 7); g.Margin = new Thickness(0, 0, 6, 0);
+            sag.Children.Add(g);
+        }
+        var ileri = sayfa < SayfaSayisi - 1 ? Dugme(Dil.T("İleri", "Next"), "AnaDugme", delegate { Git(1); }) : Dugme(Dil.T("Başla", "Start"), "AnaDugme", delegate { pencere.Close(); });
+        ileri.IsDefault = true; ileri.Margin = new Thickness(0, 0, -3, 0); // odak çerçevesinin payı
+        sag.Children.Add(ileri);
+        alt.Children.Add(sag);
+        icerik.Children.Add(alt);
+    }
+
+    static TextBlock Metin(string s) { var t = Widget.Yazi(s, 14, "Yazi", new Thickness(0)); t.LineHeight = 21; return t; }
+
+    static Grid Satir(string bas, string metin)
+    {
+        var g = new Grid { Margin = new Thickness(0, 0, 0, 7) };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(118) });
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        var a = Widget.Yazi(bas, 13.5, "Yazi", new Thickness(0, 0, 8, 0)); a.FontWeight = FontWeights.SemiBold;
+        var b = Widget.Yazi(metin, 13.5, "Yazi", new Thickness(0));
+        Grid.SetColumn(b, 1);
+        g.Children.Add(a); g.Children.Add(b);
+        return g;
+    }
+
+    /// Üstteki resim: yerde duran Tiktik, istenirse iki yanında küçük bir şekil.
+    void Sahne(string esya, double solKolY, double sagKolY, string[] yaninda)
+    {
+        var c = new Canvas { Width = 400, Height = 132, ClipToBounds = true };
+        RenderOptions.SetEdgeMode(c, EdgeMode.Aliased);
+        sahne = delegate { c.Children.Clear(); SahneCiz(c, esya, solKolY, sagKolY, yaninda); };
+        sahne();
+        var b = new Border { CornerRadius = new CornerRadius(10), Child = c, Margin = new Thickness(8, 0, 8, 0) };
+        b.SetResourceReference(Border.BackgroundProperty, "Ustunde");
+        icerik.Children.Add(b);
+    }
+
+    void SahneCiz(Canvas c, string esya, double solKolY, double sagKolY, string[] yaninda)
+    {
+        Koy(c, Tiktik.Resim(widget.Ayar, Kiyafet.Sec(Widget.Bugun()), esya, solKolY, sagKolY), 200 - 8 * 6, 116 - 10 * 6, 6);
+        if (yaninda != null)
+        {
+            foreach (var p in new[] { new[] { 96, 44, 3 }, new[] { 286, 30, 4 }, new[] { 322, 72, 3 } })
+            {
+                var k = new Canvas(); Kiyafet.Ekle(k, 0, 0, yaninda);
+                Koy(c, k, p[0], p[1], p[2]);
+            }
+        }
+    }
+
+    static void Koy(Canvas c, Canvas ne, double x, double y, double olcek)
+    {
+        ne.RenderTransform = new ScaleTransform(olcek, olcek);
+        Canvas.SetLeft(ne, x); Canvas.SetTop(ne, y);
+        c.Children.Add(ne);
+    }
+}

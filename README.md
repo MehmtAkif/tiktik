@@ -1,0 +1,63 @@
+# Tiktik
+
+A tiny pixel friend that lives on your Windows desktop and keeps your to-do list.
+
+![Ticking off three tasks while Tiktik celebrates](images/tasks.gif)
+
+Click Tiktik and your list opens. Tick everything off and the list folds back into Tiktik.
+
+## What the list does
+
+- Type a task, press Enter. Pick today, another day, every day, or the same weekday every week.
+- Add a note after a `#`: `Finish homework #Math`
+- Unfinished tasks move on to the next day.
+- Drag tasks between days in the weekly calendar.
+- Deleted something by mistake? Undo it.
+
+## What Tiktik does
+
+![Tiktik gets thrown, lands on a folder and floats up with a balloon](images/play.gif)
+
+- Wanders along the taskbar, throws snowballs, naps when you are away.
+- Hangs from your mouse and flies when you throw it.
+- Rides a balloon up to your desktop icons and sits on them. Drag the folder away and it falls.
+- Dances when a music app such as Spotify is playing. It only checks the sound level and records nothing.
+- Reads a book on days with a "study" task, and wears glasses on exam day (`Study #Exam December 30`).
+- Reminds you to stretch, and to drink water if "drink water" is on your list.
+
+A new outfit every day, and eight colors to choose from:
+
+<img src="images/outfits.gif" width="200" alt="Tiktik in different outfits and colors">
+
+## Light on your computer
+
+It draws with the processor only, so your graphics card stays free. It uses about 45 MB of memory and pauses while a full-screen app is running.
+
+## Install
+
+You need Windows 10 or 11. There is nothing else to install. It has been tested on Windows 11 only.
+
+1. Download `Tiktik.zip` from Releases and unzip it.
+2. Open `Tiktik.exe`. A short intro shows you around.
+
+Windows may say it does not know the publisher, because the program is not signed. Choose "More info", then "Run anyway". If you would rather build it yourself, download the source and double-click `derle.bat`; it uses the compiler that comes with Windows.
+
+To start it with Windows, right-click Tiktik, open Settings and turn on "Start when the computer starts".
+
+To remove it, turn that setting off, right-click Tiktik, choose Quit, then delete the folder and `%APPDATA%\Tiktik`.
+
+## Your data
+
+Your list stays on your computer, in `%APPDATA%\Tiktik`. Tiktik has no account and never connects to the internet.
+
+## Languages
+
+English and Turkish. It follows Windows, or you can choose in Settings.
+
+## Code
+
+C# and WPF, no packages. Names and comments in the code are in Turkish. The source is in `kaynak` ("source"), and `Tiktik.exe --veri <folder>` opens a separate list for testing.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,60 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tiktik" Width="346" Height="660"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+        AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="Manual" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Segoe UI" FontSize="13.5" TextOptions.TextFormattingMode="Display">
+  <!-- Pencere boyu sabit; boş yerleri saydam ve tıklamayı masaüstüne geçirir. -->
+  <Grid>
+    <!-- Panel Tiktik'in olduğu yöne küçülür ve oradan büyür. -->
+    <Grid x:Name="Panel" Width="306" Margin="0,0,16,16" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+      <Grid.RenderTransform><ScaleTransform x:Name="PanelOlcek"/></Grid.RenderTransform>
+      <Border CornerRadius="14" Background="{DynamicResource Zemin}">
+        <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.20"/></Border.Effect>
+      </Border>
+      <Border CornerRadius="14" Background="{DynamicResource Zemin}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="1">
+        <DockPanel Margin="10,14,10,0">
+          <Grid DockPanel.Dock="Top" Margin="8,0,0,6">
+            <StackPanel>
+              <TextBlock x:Name="Gun" FontFamily="Georgia" FontSize="21" Foreground="{DynamicResource Yazi}"/>
+              <TextBlock x:Name="Tarih" FontSize="12" Margin="0,3,0,0" Foreground="{DynamicResource Soluk}"/>
+              <TextBlock x:Name="Yayin" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Vurgu}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <Button x:Name="Hafta" Style="{DynamicResource SadeDugme}" Padding="6,5">
+                <Path Data="M1.5,3 H12.5 V12.5 H1.5 Z M1.5,6 H12.5 M4.5,1 V4 M9.5,1 V4" Width="14" Height="14"
+                      Stroke="{DynamicResource Soluk}" StrokeThickness="1.2" StrokeLineJoin="Round" SnapsToDevicePixels="False"/>
+              </Button>
+              <Button x:Name="Menu" Style="{DynamicResource SadeDugme}" Content="•••" FontSize="9" Padding="7,5"/>
+            </StackPanel>
+          </Grid>
+
+          <Border DockPanel.Dock="Bottom" Height="52" BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,1,0,0" Margin="8,8,4,0">
+            <DockPanel>
+              <Button x:Name="Kucult" DockPanel.Dock="Right" Style="{DynamicResource SadeDugme}" Padding="7,8" Margin="4,0,0,0"
+                      VerticalAlignment="Center">
+                <Path Data="M0,0 L5,5 L10,0" Stroke="{DynamicResource Soluk}" StrokeThickness="1.4"/>
+              </Button>
+              <Button x:Name="NeZaman" DockPanel.Dock="Right" Style="{DynamicResource SadeDugme}" Padding="7,3"
+                      Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+              <Button x:Name="GeriAl" DockPanel.Dock="Right" Style="{DynamicResource SadeDugme}" Padding="7,3" FontWeight="SemiBold"
+                      Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+              <Grid VerticalAlignment="Center">
+                <TextBlock x:Name="Ipucu" Foreground="{DynamicResource Soluk}" IsHitTestVisible="False"
+                           VerticalAlignment="Center" Margin="2,0,0,0" TextTrimming="CharacterEllipsis"/>
+                <TextBox x:Name="Yeni" Style="{DynamicResource SadeKutu}" VerticalAlignment="Center" MaxLength="200"
+                         Padding="0,3"/>
+              </Grid>
+            </DockPanel>
+          </Border>
+
+          <ScrollViewer x:Name="Kaydir" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                        MaxHeight="460" Focusable="False">
+            <StackPanel x:Name="Liste"/>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
