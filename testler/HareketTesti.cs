@@ -72,6 +72,7 @@ public static class HareketTesti
         app.Resources = (ResourceDictionary)Program.XamlOku("Tema.xaml");
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         Tiktik.DenemeGorunur = true;
+        Tiktik.DenemeSaati = () => new DateTime(2026, 12, 30, 14, 0, 0); // yılbaşı gecesi çalıştırılırsa gerçek havai fişek karışmasın
         Simgeler.Deneme = new List<Rect>{ new Rect(13, 2, 48, 48), new Rect(13, 100, 48, 48), new Rect(88, 2, 48, 48), new Rect(1138, 590, 48, 48), new Rect(1213, 590, 48, 48), new Rect(1288, 590, 48, 48), new Rect(1363, 590, 48, 48), new Rect(1438, 590, 48, 48)};
         string veri = Path.Combine(dir, "veri");
         Directory.CreateDirectory(veri);

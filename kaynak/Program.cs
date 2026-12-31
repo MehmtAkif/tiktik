@@ -163,6 +163,7 @@ public class Widget
         ayarYolu = Path.Combine(klasor, "ayarlar.json");
         try { ayar = json.Deserialize<Ayar>(File.ReadAllText(ayarYolu, Encoding.UTF8)) ?? new Ayar(); } catch { }
         Dil.Kur(ayar.dil);
+        bahce = new Bahce(klasor);
         ilkAcilis = !File.Exists(dosyaYolu) && !File.Exists(ayarYolu);
 
         izleyici = new FileSystemWatcher(klasor, "gorevler.json");
@@ -507,7 +508,7 @@ public class Widget
         Ciz();
         if (takvim != null) takvim.MetinleriKur();
         // Seçilen düğme kendi olayı içinde silinmesin diye bir sonraki turda
-        Sonra(delegate { if (ayarlar != null) ayarlar.Ciz(); if (tanitim != null) tanitim.Ciz(); if (gardirop != null) gardirop.Ciz(); });
+        Sonra(delegate { if (ayarlar != null) ayarlar.Ciz(); if (tanitim != null) tanitim.Ciz(); if (gardirop != null) gardirop.Ciz(); if (bahcePenceresi != null) bahcePenceresi.Ciz(); });
     }
 
     internal void TiktikGorunusu()
@@ -561,13 +562,26 @@ public class Widget
         takvim.Goster();
     }
 
-    void Say()
+    Bahce bahce;
+    BahcePenceresi bahcePenceresi;
+
+    void BahceAc()
+    {
+        if (bahcePenceresi == null) bahcePenceresi = new BahcePenceresi(this, bahce, delegate { bahcePenceresi = null; BellegiBirak(); });
+        bahcePenceresi.Goster();
+    }
+
+    internal System.Windows.Controls.Canvas TiktikKuklasi(out Action<double, double, bool> poz) { return tiktik.Kukla(out poz); }
+
+    void Say(bool geriAlindi = false)
     {
         var b = gorevler.Where(g => Gorunur(g, cizilenGun)).ToList();
         int biten = b.Count(g => Bitti(g, cizilenGun));
         string t = Dil.GunAy(cizilenGun);
         if (b.Count > 0) t += biten == b.Count ? "  ·  " + Dil.T("hepsi bitti", "all done") : "  ·  " + biten + "/" + b.Count;
         tarihYazi.Text = t;
+        if (!dosyaBozuk) bahce.Yaz(cizilenGun, biten, b.Count, geriAlindi, gorevler);
+        if (bahcePenceresi != null) bahcePenceresi.Ciz();
         sonKalan = Kalan();
         if (takvim != null) takvim.Tazele();
         if (tiktik != null) tiktik.Ipucu("Tiktik: " + (sonKalan > 0 ? sonKalan + Dil.T(" iş kaldı", sonKalan == 1 ? " task left" : " tasks left") : Dil.T("bugünlük bir şey kalmadı", "nothing left for today")));
@@ -615,7 +629,7 @@ public class Widget
             string a = Anahtar(gun);
             Degistir(id, delegate(Gorev x) { x.bitenler.Remove(a); if (b) x.bitenler.Add(a); });
             boya();
-            Say();
+            Say(!b);
             if (b && tiktik != null) tiktik.Kutla(Kalan() == 0);
             if (b && Kalan() == 0) BitinceKucul();
         };
@@ -759,6 +773,7 @@ public class Widget
             m.Items.Add(new Separator());
         }
         m.Items.Add(Oge(Dil.T("Haftalık takvim", "Weekly calendar"), TakvimAc));
+        m.Items.Add(Oge(Dil.T("Bahçe", "Garden"), BahceAc));
         m.Items.Add(Oge(Dil.T("Gardırop", "Wardrobe"), GardiropAc));
         if (Kiyafet.Giyilen(ayar, Bugun()).Ad != "Güneş gözlüğü")
             m.Items.Add(Oge(GozlukVar ? Dil.T("Gözlüğü çıkar", "Take off the glasses") : Dil.T("Gözlük tak", "Put on glasses"),

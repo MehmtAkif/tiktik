@@ -31,6 +31,14 @@ A new outfit every day, or pick one yourself: right-click Tiktik and open the Wa
 
 <img src="images/outfits.gif" width="200" alt="Tiktik in different outfits and colors">
 
+## The garden
+
+<img src="images/garden.png" width="420" alt="A month in the garden, with trees, flowers and sprouts">
+
+Every day has one plant. Finish a task and it sprouts, finish half and it flowers, finish them all and it becomes a tree. A day without finished tasks is just bare soil; nothing wilts.
+
+Each month is a new garden, and the plants change with the season. Right-click Tiktik and open the Garden to see it, and use the arrows to look back.
+
 ## Light on your computer
 
 It draws with the processor only, so your graphics card stays free. It uses about 45 MB of memory and pauses while a full-screen app is running.
