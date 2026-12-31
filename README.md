@@ -58,6 +58,8 @@ English and Turkish. It follows Windows, or you can choose in Settings.
 
 C# and WPF, no packages. Names and comments in the code are in Turkish. The source is in `kaynak` ("source"), and `Tiktik.exe --veri <folder>` opens a separate list for testing.
 
+Run the tests with Python 3: `py -3 testler/calistir.py`. They run on a separate hidden desktop, so they do not touch your screen, mouse or list, and take under a minute.
+
 ## License
 
 [MIT](LICENSE)

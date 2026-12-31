@@ -175,12 +175,17 @@ public class AyarPenceresi : Pencerecik
             Dil.T("Bir saat aralıksız oturunca esnemeyi, listende “su iç” varsa suyu.", "To stretch after an hour of sitting, and to drink water if “drink water” is on your list."),
             a.hatirlat, delegate(bool x) { a.hatirlat = x; widget.AyarKaydet(); }));
 
-        var alt = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        var alt = new StackPanel { Orientation = Orientation.Horizontal };
         var t = Dugme(Dil.T("Tanıtımı göster", "Show the intro"), "SadeDugme", delegate { pencere.Close(); widget.TanitimAc(); });
         var k = Dugme(Dil.T("Listenin klasörünü aç", "Open the list folder"), "SadeDugme", delegate { try { Process.Start("explorer.exe", "\"" + widget.Klasor.TrimEnd('\\') + "\""); } catch { } });
         t.Padding = k.Padding = new Thickness(8, 5, 8, 5);
         alt.Children.Add(t); alt.Children.Add(k);
-        icerik.Children.Add(alt);
+        var surum = Widget.Yazi("Tiktik " + Surum.Yazi, 12, "Soluk", new Thickness(0, 0, 8, 0));
+        surum.VerticalAlignment = VerticalAlignment.Center;
+        var satir = new DockPanel { Margin = new Thickness(0, 12, 0, 0), LastChildFill = false };
+        DockPanel.SetDock(surum, Dock.Right);
+        satir.Children.Add(surum); satir.Children.Add(alt);
+        icerik.Children.Add(satir);
     }
 }
 
