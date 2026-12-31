@@ -130,6 +130,20 @@ static class BahceResmi
     /// Gün için hep aynı sonucu veren karışık sayı.
     static int Sec(DateTime g, int n) { uint h = unchecked((uint)(g.Year * 372 + g.Month * 31 + g.Day) * 2654435761u); return (int)((h >> 12) % (uint)n); }
 
+    /// O günün bitkisinin piksel satırları.
+    internal static string[] Bitki(DateTime gun, int asama) { var cesit = Mevsimler[gun.Month % 12 / 3].Bitkiler[asama - 1]; return cesit[Sec(gun, cesit.Length)].Split('/'); }
+
+    /// Piksel satırlarını saydam zeminli resme çevirir.
+    internal static BitmapSource Parca(params string[] satirlar)
+    {
+        int en = satirlar.Max(s => s.Length), boy = satirlar.Length;
+        var p = new int[en * boy];
+        for (int j = 0; j < boy; j++) for (int i = 0; i < satirlar[j].Length; i++) if (satirlar[j][i] != '.') p[j * en + i] = Renk(Renkler[satirlar[j][i]]);
+        var r = BitmapSource.Create(en, boy, 96, 96, PixelFormats.Bgra32, null, p, en * 4);
+        r.Freeze();
+        return r;
+    }
+
     internal static BitmapSource Ciz(Bahce bahce, DateTime ay, DateTime bugun)
     {
         var p = new int[W * H];
@@ -160,10 +174,9 @@ static class BahceResmi
             var kayit = gun > bugun ? null : bahce.Al(gun);
             if (kayit == null) continue;
             int x, y; Yer(g, out x, out y);
-            k(x - 3, y, 6, 1, Renk(Renkler['t'])); k(x - 2, y + 1, 4, 1, Renk("#5C4030"));
+            k(x - 3, y, 6, 1, Renk(Renkler['t'])); k(x - 2, y + 1, 4, 1, Renk(Renkler['n']));
             if (kayit.Asama == 0) continue;
-            var cesit = m.Bitkiler[kayit.Asama - 1];
-            var satirlar = cesit[Sec(gun, cesit.Length)].Split('/');
+            var satirlar = Bitki(gun, kayit.Asama);
             int en = satirlar.Max(s => s.Length);
             for (int j = 0; j < satirlar.Length; j++)
                 for (int i = 0; i < satirlar[j].Length; i++)

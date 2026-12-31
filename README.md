@@ -35,7 +35,7 @@ A new outfit every day, or pick one yourself: right-click Tiktik and open the Wa
 
 <img src="images/garden.png" width="420" alt="A month in the garden, with trees, flowers and sprouts">
 
-Every day has one plant. Finish a task and it sprouts, finish half and it flowers, finish them all and it becomes a tree. A day without finished tasks is just bare soil; nothing wilts.
+Every day has one plant. Finish a task and it sprouts, finish half and it flowers, finish them all and it becomes a tree. A day without finished tasks is just bare soil; nothing wilts. When the plant grows, Tiktik waters it on your desktop for a few seconds.
 
 Each month is a new garden, and the plants change with the season. Right-click Tiktik and open the Garden to see it, and use the arrows to look back.
 

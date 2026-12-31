@@ -15,7 +15,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
-public enum Hal { Dur, Yuru, Kurcala, Kartopu, Otur, Su, Kitap, Esne, Uyu, Uyan, ElSalla, Kutla, Balon, Havada, Tutulu, Sersem, Dans, Sevil, Odak, Cay, Top }
+public enum Hal { Dur, Yuru, Kurcala, Kartopu, Otur, Su, Kitap, Esne, Uyu, Uyan, ElSalla, Kutla, Balon, Havada, Tutulu, Sersem, Dans, Sevil, Odak, Cay, Top, Sula }
 
 public partial class Tiktik
 {
@@ -85,7 +85,9 @@ public partial class Tiktik
         isik.IsHitTestVisible = false; RenderOptions.SetEdgeMode(isik, EdgeMode.Aliased);
 
         var kok = new Grid();
-        kok.Children.Add(tut); kok.Children.Add(govde); kok.Children.Add(isik); kok.Children.Add(balonYazi);
+        RenderOptions.SetBitmapScalingMode(bitki, BitmapScalingMode.NearestNeighbor); RenderOptions.SetBitmapScalingMode(toprak, BitmapScalingMode.NearestNeighbor);
+        bitkiKap.Children.Add(bitki);
+        kok.Children.Add(tut); kok.Children.Add(toprak); kok.Children.Add(bitkiKap); kok.Children.Add(govde); kok.Children.Add(isik); kok.Children.Add(balonYazi);
         pencere = new Window { Title = "Tiktik", Width = W, Height = H, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false,
             ShowActivated = false, AllowsTransparency = true, Background = Brushes.Transparent, WindowStartupLocation = WindowStartupLocation.Manual, Content = kok,
             FontFamily = new FontFamily("Segoe UI"), Left = -4000, Top = 0 };
@@ -245,7 +247,7 @@ public partial class Tiktik
     {
         switch (h)
         {
-            case Hal.Tutulu: case Hal.Havada: case Hal.Yuru: case Hal.Balon: case Hal.Kutla: case Hal.Kartopu: case Hal.Esne: case Hal.Sersem: case Hal.Dans: case Hal.Sevil: case Hal.Top: return 0;
+            case Hal.Tutulu: case Hal.Havada: case Hal.Yuru: case Hal.Balon: case Hal.Kutla: case Hal.Kartopu: case Hal.Esne: case Hal.Sersem: case Hal.Dans: case Hal.Sevil: case Hal.Top: case Hal.Sula: return 0;
             case Hal.Kurcala: case Hal.ElSalla: case Hal.Uyan: return 110;
             case Hal.Odak: return 300;
             case Hal.Uyu: return 900;
@@ -255,7 +257,7 @@ public partial class Tiktik
 
     void Basla(Hal h, double s)
     {
-        if (h == Hal.Dur && OdagaGec()) return; // odaktayken her işten sonra masasına döner
+        if (h == Hal.Dur && (OdagaGec() || SulamayaGec())) return; // odaktayken her işten sonra masasına döner
         hal = h; sure = s; gecen = 0; kare = -1;
         if (h != Hal.Havada && h != Hal.Tutulu) { aci = acisal = 0; }
         Poz(); Tasi();
@@ -295,7 +297,7 @@ public partial class Tiktik
         else if (hal == Hal.Uyu && sure > 1e8 && bos < 3) { Basla(Hal.Uyan, 2); return; }
 
         if (hal != Hal.Balon && !DestekVar()) { Dus(); return; }
-        gecen += hal == Hal.Yuru || hal == Hal.Balon || hal == Hal.Kutla || hal == Hal.Kartopu || hal == Hal.Dans || hal == Hal.Sevil || hal == Hal.Top ? dt : uzun;
+        gecen += hal == Hal.Yuru || hal == Hal.Balon || hal == Hal.Kutla || hal == Hal.Kartopu || hal == Hal.Dans || hal == Hal.Sevil || hal == Hal.Top || hal == Hal.Sula ? dt : uzun;
 
         switch (hal)
         {
@@ -883,6 +885,11 @@ public partial class Tiktik
                 e = "top"; sky = say = 1; gozY = 1; kaydir = -6 * Math.Max(0, 1 - boy * 3);
                 topY = Math.Round(Math.Max(topAlt - 9 * boy, -25));
                 break;
+            case Hal.Sula:
+                gozX = 1;
+                SulaPoz(t, ref e, ref kaydir, ref say, ref gozY);
+                if (say != 4) sky = say;
+                break;
             case Hal.Balon:
                 e = "balon"; sax = 9; say = -2; sah = 3; skx = 5; sky = -2; skh = 3; gozX = 1;
                 break;
@@ -902,6 +909,7 @@ public partial class Tiktik
                 break;
         }
 
+        if (hal != Hal.Sula) BitkiGizle();
         Koy(solKol, skx, sky, 2, skh); Koy(sagKol, sax, say, 2, sah);
         Koy(solGoz, 4 + gozX, gozY, 1, gozH); Koy(sagGoz, 11 + gozX, gozY, 1, gozH);
         solGoz.Visibility = sagGoz.Visibility = gozGizle ? Visibility.Hidden : Visibility.Visible;
@@ -943,6 +951,8 @@ public partial class Tiktik
             case "cay1": Kiyafet.Ekle(esya, 16, 1, "KNKK", "KKKK", "KKK."); Kiyafet.Ekle(esya, 16, -3, "T.", ".T", "T."); Kiyafet.Ekle(esya, 3, 3, "SSS....SSS"); break;
             case "cay2": Kiyafet.Ekle(esya, 16, 1, "KNKK", "KKKK", "KKK."); Kiyafet.Ekle(esya, 16, -3, ".T", "T.", ".T"); Kiyafet.Ekle(esya, 3, 3, "SSS....SSS"); break;
             case "top": OynakParca(esya, 6, 0, ".KK.", "KBKK", "KKKK", ".KK."); break;
+            case "sula1": Kiyafet.Ekle(esya, 15, 1, ".....M.", "MMMMM..", "MMMM...", ".MMM..."); Kiyafet.Ekle(esya, 21, 1, "....", ".C..", "..C.", "....", "...C"); break;
+            case "sula2": Kiyafet.Ekle(esya, 15, 1, ".....M.", "MMMMM..", "MMMM...", ".MMM..."); Kiyafet.Ekle(esya, 21, 1, "C...", "..C.", "....", "...C"); break;
             case "z1": Kiyafet.Ekle(esya, 15, -4, "BBB", ".B.", "BBB"); break;
             case "z2": Kiyafet.Ekle(esya, 15, -3, "BBB", ".B.", "BBB"); Kiyafet.Ekle(esya, 18, -9, "BBBB", "..B.", ".B..", "BBBB"); break;
             case "sersem": Kiyafet.Ekle(esya, 3, 1, "S.S..S.S", ".S....S.", "S.S..S.S"); break;

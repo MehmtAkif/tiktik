@@ -565,6 +565,9 @@ public class Widget
     Bahce bahce;
     BahcePenceresi bahcePenceresi;
 
+    DateTime sulananGun; int sulanan;   // o gün sulanan en büyük aşama
+    int BugunAsama(DateTime gun) { var k = bahce.Al(gun); return k == null ? 0 : k.Asama; }
+
     void BahceAc()
     {
         if (bahcePenceresi == null) bahcePenceresi = new BahcePenceresi(this, bahce, delegate { bahcePenceresi = null; BellegiBirak(); });
@@ -629,8 +632,12 @@ public class Widget
             string a = Anahtar(gun);
             Degistir(id, delegate(Gorev x) { x.bitenler.Remove(a); if (b) x.bitenler.Add(a); });
             boya();
+            int once = BugunAsama(gun);
+            if (sulananGun != gun) { sulananGun = gun; sulanan = once; }
             Say(!b);
-            if (b && tiktik != null) tiktik.Kutla(Kalan() == 0);
+            int sonra = BugunAsama(gun);
+            if (b && tiktik != null) tiktik.Kutla(Kalan() == 0, gun, sonra > sulanan ? sulanan : sonra, sonra); // tiki geri alıp yeniden atınca ikinci kez sulamaz
+            if (b) sulanan = Math.Max(sulanan, sonra);
             if (b && Kalan() == 0) BitinceKucul();
         };
         kutu.Checked += tik; kutu.Unchecked += tik;

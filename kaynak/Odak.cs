@@ -45,14 +45,19 @@ public partial class Tiktik
         if (odak != Asama.Calisma || !yerde) return false; // hal'e bakma: indiği an hâlâ Havada'dır
         if (ustunde.Tur == 2 && widget.Dolassin)
         {
-            kenardanIn = true;
-            YuruyeBasla(x - alan.Left < 120 ? x + 400 : alan.Right - x < 120 ? x - 400 : zar.Next(2) == 0 ? x - 400 : x + 400);
+            SimgedenIn();
             return true;
         }
         if (ustunde.Tur != 2) x = Sinirla(x, ustunde.X1 + 14, ustunde.X2 - 14); // masa kenardan taşmasın
         yon = 1;
         Basla(Hal.Odak, 1e9);
         return true;
+    }
+
+    void SimgedenIn()
+    {
+        kenardanIn = true;
+        YuruyeBasla(x - alan.Left < 120 ? x + 400 : alan.Right - x < 120 ? x - 400 : zar.Next(2) == 0 ? x - 400 : x + 400);
     }
 
     /// Saniyede bir, yalnız odak açıkken.
