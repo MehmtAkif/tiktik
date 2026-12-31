@@ -9,7 +9,7 @@ KOK = Path(__file__).resolve().parent.parent
 CIKTI = Path(tempfile.mkdtemp(prefix="tiktik-test-"))
 FW = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319"
 ISLER = [("firlatma", "HareketTesti"), ("sevme", "HareketTesti"), ("yilbasi", "HareketTesti"), ("cekme", "HareketTesti"), ("secim", "HareketTesti"),
-         ("liste", "ListeTesti"), ("renk", "RenkTesti"), ("gardirop", "GardiropTesti"), ("ekran", "EkranTesti")]
+         ("liste", "ListeTesti"), ("renk", "RenkTesti"), ("gardirop", "GardiropTesti"), ("ekran", "EkranTesti"), ("odak", "OdakTesti")]
 SURE = 90  # saniye
 AYNI_ANDA = 5  # fazlası zamanlama testlerini bozuyor
 

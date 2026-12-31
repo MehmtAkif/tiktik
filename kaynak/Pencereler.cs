@@ -1,5 +1,6 @@
 // Ayarlar penceresi ve ilk açılıştaki tanıtım.
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
@@ -175,6 +176,11 @@ public class AyarPenceresi : Pencerecik
             Dil.T("Bir saat aralıksız oturunca esnemeyi, listende “su iç” varsa suyu.", "To stretch after an hour of sitting, and to drink water if “drink water” is on your list."),
             a.hatirlat, delegate(bool x) { a.hatirlat = x; widget.AyarKaydet(); }));
 
+        icerik.Children.Add(Widget.Yazi(Dil.T("Odak sayacı", "Focus timer"), 12, "Soluk", new Thickness(8, 12, 8, 3)));
+        icerik.Children.Add(Dakikalar(Dil.T("Çalışma", "Work"), a.odakDk, delegate(int d) { a.odakDk = d; }, 15, 25, 45, 60));
+        icerik.Children.Add(Dakikalar(Dil.T("Mola", "Break"), a.molaDk, delegate(int d) { a.molaDk = d; }, 5, 10, 15));
+        icerik.Children.Add(Anahtar(Dil.T("Süre bitince ses çalsın", "Play a sound when time is up"), null, a.odakSes, delegate(bool x) { a.odakSes = x; widget.AyarKaydet(); }));
+
         var alt = new StackPanel { Orientation = Orientation.Horizontal };
         var t = Dugme(Dil.T("Tanıtımı göster", "Show the intro"), "SadeDugme", delegate { pencere.Close(); widget.TanitimAc(); });
         var k = Dugme(Dil.T("Listenin klasörünü aç", "Open the list folder"), "SadeDugme", delegate { try { Process.Start("explorer.exe", "\"" + widget.Klasor.TrimEnd('\\') + "\""); } catch { } });
@@ -186,6 +192,14 @@ public class AyarPenceresi : Pencerecik
         DockPanel.SetDock(surum, Dock.Right);
         satir.Children.Add(surum); satir.Children.Add(alt);
         icerik.Children.Add(satir);
+    }
+
+    /// Süre bir sonraki turda geçerli olur.
+    FrameworkElement Dakikalar(string metin, int secili, Action<int> degisti, params int[] secenekler)
+    {
+        var l = new List<string>();
+        foreach (int d in secenekler) { l.Add(d.ToString()); l.Add(d + Dil.T(" dk", " min")); }
+        return Secenekler(metin, secili.ToString(), delegate(string d) { degisti(int.Parse(d)); widget.AyarKaydet(); }, l.ToArray());
     }
 }
 

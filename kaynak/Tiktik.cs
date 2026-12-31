@@ -15,9 +15,9 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
-public enum Hal { Dur, Yuru, Kurcala, Kartopu, Otur, Su, Kitap, Esne, Uyu, Uyan, ElSalla, Kutla, Balon, Havada, Tutulu, Sersem, Dans, Sevil }
+public enum Hal { Dur, Yuru, Kurcala, Kartopu, Otur, Su, Kitap, Esne, Uyu, Uyan, ElSalla, Kutla, Balon, Havada, Tutulu, Sersem, Dans, Sevil, Odak, Cay, Top }
 
-public class Tiktik
+public partial class Tiktik
 {
     const double B = 3;                 // bir pikselin ekrandaki boyu
     const int W = 170, H = 150;         // pencere
@@ -107,6 +107,7 @@ public class Tiktik
         muzikBak.Tick += delegate { MuzikBak(); };
         yilbasi.Tick += delegate { YilbasiAdim(); };
         cekmeBak.Tick += delegate { CekmeBak(); };
+        odakSaat.Tick += delegate { OdakAdim(); };
     }
 
     /// Gövdeyi çizer; dönen sıra: dört bacak, sol göz, sağ göz, sol kol, sağ kol, sol kulak, sağ kulak, gövde, gözlüğün üç parçası. Renk Giydir'de verilir.
@@ -178,7 +179,7 @@ public class Tiktik
         YilbasiBak();
     }
 
-    public void Kapat() { bitti = true; Hizlan(0); cekmeBak.Stop(); tekTik.Stop(); muzikBak.Stop(); yilbasi.Stop(); Ses.Birak(); if (fisek != null) fisek.Kapat(); if (kartopu != null) kartopu.Kapat(); pencere.Close(); }
+    public void Kapat() { bitti = true; Hizlan(0); cekmeBak.Stop(); odakSaat.Stop(); tekTik.Stop(); muzikBak.Stop(); yilbasi.Stop(); Ses.Birak(); if (fisek != null) fisek.Kapat(); if (kartopu != null) kartopu.Kapat(); pencere.Close(); }
     public void Giyin() { partide = PartiZamani(Simdi()); giydigi = Kiyafet.Giyilen(widget.Ayar, partide ? new DateTime(2027, 1, 1) : Widget.Bugun()); Giydir(parca, kiyafet, widget.Ayar, giydigi); Poz(); }
     public void Ipucu(string s)
     {
@@ -225,8 +226,9 @@ public class Tiktik
     {
         switch (h)
         {
-            case Hal.Tutulu: case Hal.Havada: case Hal.Yuru: case Hal.Balon: case Hal.Kutla: case Hal.Kartopu: case Hal.Esne: case Hal.Sersem: case Hal.Dans: case Hal.Sevil: return 0;
+            case Hal.Tutulu: case Hal.Havada: case Hal.Yuru: case Hal.Balon: case Hal.Kutla: case Hal.Kartopu: case Hal.Esne: case Hal.Sersem: case Hal.Dans: case Hal.Sevil: case Hal.Top: return 0;
             case Hal.Kurcala: case Hal.ElSalla: case Hal.Uyan: return 110;
+            case Hal.Odak: return 300;
             case Hal.Uyu: return 900;
             default: return 220;
         }
@@ -234,6 +236,7 @@ public class Tiktik
 
     void Basla(Hal h, double s)
     {
+        if (h == Hal.Dur && OdagaGec()) return; // odaktayken her işten sonra masasına döner
         hal = h; sure = s; gecen = 0; kare = -1;
         if (h != Hal.Havada && h != Hal.Tutulu) { aci = acisal = 0; }
         Poz(); Tasi();
@@ -247,7 +250,7 @@ public class Tiktik
         sonAn = an;
         if (aralik == 0) dt = Math.Min(Math.Max(1, Math.Round(dt * Kare.Hz)) / Kare.Hz, 0.05); // tam kare sayısı: ölçüm titremesi harekete geçmesin
         if ((ustte || widget.HepUstte) && (GetWindowLong(hwnd, -20) & 8) == 0) { if (widget.HepUstte) widget.KatmanKur(); else KatmanYenile(); } // Windows düşürdüyse geri al
-        if (yaziBitis > 0 && an > yaziBitis) { yaziBitis = 0; balonYazi.Visibility = Visibility.Collapsed; }
+        if (yaziBitis > 0 && an > yaziBitis) { yaziBitis = 0; if (!OdakYaz()) balonYazi.Visibility = Visibility.Collapsed; }
 
         if (basili && hal != Hal.Tutulu)
         {
@@ -269,11 +272,11 @@ public class Tiktik
         else if (kapaliAn >= 0) { kapaliAn = -1; Hizlan(Aralik(hal)); }
 
         double bos = BosSaniye();
-        if (bos > 300) { oturmaBasi = an; if (hal != Hal.Uyu && yerde && hal != Hal.Balon) { Basla(Hal.Uyu, 1e9); return; } }
+        if (bos > 300) { oturmaBasi = an; if (hal != Hal.Uyu && yerde && hal != Hal.Balon && odak != Asama.Calisma && an > haberBitis) { Basla(Hal.Uyu, 1e9); return; } }
         else if (hal == Hal.Uyu && sure > 1e8 && bos < 3) { Basla(Hal.Uyan, 2); return; }
 
         if (hal != Hal.Balon && !DestekVar()) { Dus(); return; }
-        gecen += hal == Hal.Yuru || hal == Hal.Balon || hal == Hal.Kutla || hal == Hal.Kartopu || hal == Hal.Dans || hal == Hal.Sevil ? dt : uzun;
+        gecen += hal == Hal.Yuru || hal == Hal.Balon || hal == Hal.Kutla || hal == Hal.Kartopu || hal == Hal.Dans || hal == Hal.Sevil || hal == Hal.Top ? dt : uzun;
 
         switch (hal)
         {
@@ -304,6 +307,7 @@ public class Tiktik
     {
         double an = An();
         int s = DateTime.Now.Hour;
+        if (OdagaGec()) return;
         if (!widget.Dolassin) { Basla(Hal.Dur, 6); return; }
 
         // Bir saatten uzun aralıksız oturunca
@@ -311,6 +315,7 @@ public class Tiktik
         // Su işi bitmediyse bir buçuk saatte bir
         if (widget.Hatirlatsin && an - sonSu > 5400 && widget.SuBekliyor) { sonSu = an; Soyle(Dil.T("Su içtin mi?", "Had some water?"), 6); Basla(Hal.Su, 5); return; }
 
+        if (odak == Asama.Mola && zar.NextDouble() < 0.6) { if (zar.Next(2) == 0) Basla(Hal.Cay, 9 + zar.NextDouble() * 6); else Basla(Hal.Top, 0.9 * (6 + zar.Next(6))); return; }
         if (muzik && zar.NextDouble() < 0.65) { Basla(Hal.Dans, 12 + zar.NextDouble() * 12); return; }
 
         double r = zar.NextDouble();
@@ -635,6 +640,7 @@ public class Tiktik
     /// Tek tık paneli açar; ikincisi gelirse sevilir, panel olduğu gibi kalır.
     void Tiklandi()
     {
+        if (!cift && odak == Asama.Bekleme) { OdakBaslat(); return; }
         if (!cift) { tekTik.Stop(); tekTik.Start(); return; }
         if (An() - panelAn < 0.7) { panelAn = -9; widget.PanelDegistir(); } // yavaş çift tık: paneli geri al
         if (hal == Hal.Havada) sevBekliyor = true; else if (hal != Hal.Balon) Basla(Hal.Sevil, 2.4); else Hizlan(0);
@@ -840,6 +846,24 @@ public class Tiktik
             case Hal.Sevil:
                 e = "sevinc"; gozGizle = true; egim = Math.Sin(t * 9) * 5; kaydir = -Math.Abs(Math.Sin(t * 6)) * 5;
                 break;
+            case Hal.Odak: // masada yazar, arada durup düşünür
+                e = "masa"; kaydir = -9;
+                for (int i = 0; i < 4; i++) Koy(bacak[i], BacakX[i], 8, 1, 0);
+                bool dusun = t % 11 > 9;
+                int yaz = dusun ? 0 : (int)(t / 0.3) % 2;
+                skx = 1; sax = 12 - yaz;
+                gozY = dusun ? 1 : 3; gozX = dusun ? 1 : 0;
+                if (t % 5 < 0.3 && !dusun) { gozH = 0.5; gozY = 4; }
+                break;
+            case Hal.Cay:
+                e = (int)(t / 0.6) % 2 == 0 ? "cay1" : "cay2"; say = 3; gozGizle = true;
+                break;
+            case Hal.Top: // topu başında sektirir
+                if (kare < 0) { kare = 0; topAlt = BasUstu() - 4; }
+                double ucus = t / 0.9 % 1, boy = 4 * ucus * (1 - ucus);
+                e = "top"; sky = say = 1; gozY = 1; kaydir = -6 * Math.Max(0, 1 - boy * 3);
+                topY = Math.Round(Math.Max(topAlt - 9 * boy, -25));
+                break;
             case Hal.Balon:
                 e = "balon"; sax = 9; say = -2; sah = 3; skx = 5; sky = -2; skh = 3; gozX = 1;
                 break;
@@ -865,6 +889,7 @@ public class Tiktik
         bool gozluk = widget.GozlukVar && hal != Hal.Sersem && hal != Hal.Uyan && hal != Hal.Sevil;
         GozlukTak(parca, gozluk && giydigi != null && giydigi.Ad != "Güneş gözlüğü");
         if (e != esyaAdi) { esyaAdi = e; EsyaCiz(esya, e); }
+        if (e == "masa") Oynat(sax - 12, 0); else if (e == "top") Oynat(0, topY);
 
         var m = Matrix.Identity;
         m.Translate(-8, -10);
@@ -873,6 +898,8 @@ public class Tiktik
         m.Translate(AyakX, AyakY + kaydir);
         if (!(govde.RenderTransform is MatrixTransform) || ((MatrixTransform)govde.RenderTransform).Matrix != m) govde.RenderTransform = new MatrixTransform(m);
     }
+
+    double topAlt, topY;
 
     static void EsyaCiz(Canvas esya, string e)
     {
@@ -888,6 +915,15 @@ public class Tiktik
             case "agiz": Kiyafet.Ekle(esya, 7, 4, "SS", "SS"); break;
             case "kulaklik": Kiyafet.Ekle(esya, 1, 1, "DD..........DD", "DM..........MD", "DM..........MD", "DD..........DD"); break;
             case "sevinc": Kiyafet.Ekle(esya, 3, 2, ".S......S.", "S.S....S.S", "..........", "PP......PP"); break;
+            case "masa":
+                Kiyafet.Ekle(esya, -3, 9, "AAAAAAAAAAAAAAAAAAAAAA", ".NNNNNNNNNNNNNNNNNNNN.", ".N..................N.", ".N..................N.");
+                Kiyafet.Ekle(esya, 3, 8, "BBBBBBBB");
+                Kiyafet.Ekle(esya, -3, 3, ".YY.", "YYYY", ".T..", ".T..", ".T..", "TTT.");
+                Kiyafet.Ekle(esya, 15, 6, "KKK", "MMM", "GGG");
+                OynakParca(esya, 11, 5, "..K", ".K.", "S.."); break;
+            case "cay1": Kiyafet.Ekle(esya, 16, 1, "KNKK", "KKKK", "KKK."); Kiyafet.Ekle(esya, 16, -3, "T.", ".T", "T."); Kiyafet.Ekle(esya, 3, 3, "SSS....SSS"); break;
+            case "cay2": Kiyafet.Ekle(esya, 16, 1, "KNKK", "KKKK", "KKK."); Kiyafet.Ekle(esya, 16, -3, ".T", "T.", ".T"); Kiyafet.Ekle(esya, 3, 3, "SSS....SSS"); break;
+            case "top": OynakParca(esya, 6, 0, ".KK.", "KBKK", "KKKK", ".KK."); break;
             case "z1": Kiyafet.Ekle(esya, 15, -4, "BBB", ".B.", "BBB"); break;
             case "z2": Kiyafet.Ekle(esya, 15, -3, "BBB", ".B.", "BBB"); Kiyafet.Ekle(esya, 18, -9, "BBBB", "..B.", ".B..", "BBBB"); break;
             case "sersem": Kiyafet.Ekle(esya, 3, 1, "S.S..S.S", ".S....S.", "S.S..S.S"); break;
@@ -972,12 +1008,14 @@ public class Tiktik
 
     static double BosSaniye()
     {
+        if (DenemeBos.HasValue) return DenemeBos.Value;
         var g = new SonGirdi { boy = 8 };
         return GetLastInputInfo(ref g) ? unchecked((uint)Environment.TickCount - g.an) / 1000.0 : 0;
     }
 
     internal static Point? DenemeFaresi; // yalnız denemede: gerçek fareye dokunmadan sürüklemek için
-    internal static bool DenemeGorunur;
+    internal static bool DenemeGorunur, DenemeTamEkran;
+    internal static double? DenemeBos;
     internal static bool? DenemeTusu;
     static bool TusBasili()
     {

@@ -58,7 +58,10 @@ public class Ayar
     public string kiyafet { get; set; }      // "" her gün değişir, "yok" çıplak, yoksa Kiyafet.Ad
     public string gozlukGunu { get; set; }   // gözlüğün elle değiştirildiği gün; ertesi gün kendi kuralına döner
     public bool gozlukTak { get; set; }
-    public Ayar() { gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; kiyafet = gozlukGunu = ""; }
+    public int odakDk { get; set; }          // odak sayacı, dakika
+    public int molaDk { get; set; }
+    public bool odakSes { get; set; }        // süre bitince ses çalsın mı
+    public Ayar() { gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; kiyafet = gozlukGunu = ""; odakDk = 25; molaDk = 5; odakSes = true; }
 }
 
 public static class Program
@@ -711,6 +714,14 @@ public class Widget
     ContextMenu AyarMenusu()
     {
         var m = new ContextMenu();
+        if (tiktik != null)
+        {
+            var asama = tiktik.Odak;
+            if (asama == Tiktik.Asama.Mola) m.Items.Add(Oge(Dil.T("Molayı geç", "Skip the break"), tiktik.OdakBaslat));
+            if (asama == Tiktik.Asama.Calisma || asama == Tiktik.Asama.Mola) m.Items.Add(Oge(Dil.T("Odağı bırak", "Stop focusing"), tiktik.OdakBirak));
+            else m.Items.Add(Oge(Dil.T("Odaklan (" + ayar.odakDk + " dakika)", "Focus (" + ayar.odakDk + " minutes)"), tiktik.OdakBaslat));
+            m.Items.Add(new Separator());
+        }
         m.Items.Add(Oge(Dil.T("Haftalık takvim", "Weekly calendar"), TakvimAc));
         m.Items.Add(Oge(Dil.T("Gardırop", "Wardrobe"), GardiropAc));
         if (Kiyafet.Giyilen(ayar, Bugun()).Ad != "Güneş gözlüğü")
@@ -849,7 +860,7 @@ public class Widget
 
     internal static bool TamEkranVar()
     {
-        if (Tiktik.DenemeGorunur) return false;
+        if (Tiktik.DenemeGorunur) return Tiktik.DenemeTamEkran;
         int d;
         return SHQueryUserNotificationState(out d) == 0 && (d == 2 || d == 3 || d == 4);
     }

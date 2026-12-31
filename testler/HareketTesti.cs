@@ -492,7 +492,7 @@ public static class HareketTesti
         var yz = (TextBlock)G("yazi");
         string gor = "";
         string son = "";
-        while(sw.Elapsed.TotalSeconds<11.9)
+        while(sw.Elapsed.TotalSeconds<11.6)
         {
             Bekle(0.1);
             if(((UIElement)G("balonYazi")).IsVisible && yz.Text != son)

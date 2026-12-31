@@ -22,6 +22,7 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 - Hangs from your mouse and flies when you throw it.
 - Rides a balloon up to your desktop icons and sits on them. Drag the folder away and it falls.
 - Dances when a music app such as Spotify is playing. It only checks the sound level and records nothing.
+- Focuses with you: start the timer from the right-click menu and Tiktik sits down at its desk and writes until the break, then has tea and plays ball. Work and break lengths are in Settings.
 - Reads a book on days with a "study" task, and wears glasses on exam day (`Study #Exam December 30`).
 - Reminds you to stretch, and to drink water if "drink water" is on your list.
 
