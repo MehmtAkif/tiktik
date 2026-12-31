@@ -95,7 +95,7 @@ public class Bahce
 /// Bir ayın bahçesini piksel piksel çizer. Yeni bitki: ilgili mevsime piksel satırları ("/" ile ayrılır).
 static class BahceResmi
 {
-    internal const int W = 146, H = 84;
+    internal const int W = 146, H = 84, HW = 134, HH = 46; // ay ve hafta resmi
 
     class Mevsim
     {
@@ -146,11 +146,8 @@ static class BahceResmi
 
     internal static BitmapSource Ciz(Bahce bahce, DateTime ay, DateTime bugun)
     {
-        var p = new int[W * H];
-        Action<int, int, int, int, int> k = delegate(int x, int y, int w, int h, int c)
-        {
-            for (int j = Math.Max(0, y); j < Math.Min(H, y + h); j++) for (int i = Math.Max(0, x); i < Math.Min(W, x + w); i++) p[j * W + i] = c;
-        };
+        var t = new Tuval(W, H);
+        Action<int, int, int, int, int> k = t.Kutu;
         int no = ay.Month % 12 / 3;
         var m = Mevsimler[no];
         var zar = new Random(ay.Year * 12 + ay.Month);
@@ -174,17 +171,66 @@ static class BahceResmi
             var kayit = gun > bugun ? null : bahce.Al(gun);
             if (kayit == null) continue;
             int x, y; Yer(g, out x, out y);
-            k(x - 3, y, 6, 1, Renk(Renkler['t'])); k(x - 2, y + 1, 4, 1, Renk(Renkler['n']));
-            if (kayit.Asama == 0) continue;
-            var satirlar = Bitki(gun, kayit.Asama);
-            int en = satirlar.Max(s => s.Length);
+            t.Gun(x, y, gun, kayit.Asama);
+        }
+        return t.Resim();
+    }
+
+    /// Haftanın kartındaki manzara: pazartesiden pazara yedi bitki, sağda Tiktik'e boş yer.
+    internal static BitmapSource Hafta(Bahce bahce, DateTime pazartesi)
+    {
+        var t = new Tuval(HW, HH);
+        DateTime pazar = pazartesi.AddDays(6);
+        int no = pazar.Month % 12 / 3;
+        var m = Mevsimler[no];
+        var zar = new Random(pazartesi.Year * 372 + pazartesi.DayOfYear);
+        int beyaz = Renk("#FFFFFF"), cim = Renk(m.Cim), koyu = Renk(m.Koyu), gunes = Renk("#FFF3C4");
+        t.Kutu(0, 0, HW, 26, Renk(m.Gok));
+        if (no == 0) for (int i = 0; i < 26; i++) t.Kutu(zar.Next(HW), zar.Next(24), 1, 1, beyaz);
+        else
+        {
+            t.Kutu(112, 3, 8, 8, gunes); t.Kutu(111, 5, 10, 4, gunes);
+            int b = 12 + zar.Next(60); t.Kutu(b, 7, 14, 3, beyaz); t.Kutu(b + 3, 5, 7, 2, beyaz);
+        }
+        t.Kutu(0, 26, HW, HH - 26, cim);
+        for (int i = 0; i < HW; i += 3) t.Kutu(i, 25 + i / 3 % 2, 2, 1, cim);
+        for (int i = 0; i < 34; i++) t.Kutu(zar.Next(HW), zar.Next(28, HH - 1), 2, 1, koyu);
+        for (int i = 0; i < 7; i++)
+        {
+            var kayit = bahce.Al(pazartesi.AddDays(i));
+            if (kayit != null) t.Gun(11 + i * 15, 38, pazartesi.AddDays(i), kayit.Asama);
+        }
+        return t.Resim();
+    }
+
+    class Tuval
+    {
+        readonly int en, boy; readonly int[] p;
+        public Tuval(int w, int h) { en = w; boy = h; p = new int[w * h]; }
+
+        public void Kutu(int x, int y, int w, int h, int c)
+        {
+            for (int j = Math.Max(0, y); j < Math.Min(boy, y + h); j++) for (int i = Math.Max(0, x); i < Math.Min(en, x + w); i++) p[j * en + i] = c;
+        }
+
+        /// Toprağı ve üstünde o günün bitkisini çizer; (x, y) toprağın ortası.
+        public void Gun(int x, int y, DateTime gun, int asama)
+        {
+            Kutu(x - 3, y, 6, 1, Renk(Renkler['t'])); Kutu(x - 2, y + 1, 4, 1, Renk(Renkler['n']));
+            if (asama == 0) return;
+            var satirlar = Bitki(gun, asama);
+            int w = satirlar.Max(s => s.Length);
             for (int j = 0; j < satirlar.Length; j++)
                 for (int i = 0; i < satirlar[j].Length; i++)
-                    if (satirlar[j][i] != '.') k(x - en / 2 + i, y - satirlar.Length + j, 1, 1, Renk(Renkler[satirlar[j][i]]));
+                    if (satirlar[j][i] != '.') Kutu(x - w / 2 + i, y - satirlar.Length + j, 1, 1, Renk(Renkler[satirlar[j][i]]));
         }
-        var r = BitmapSource.Create(W, H, 96, 96, PixelFormats.Bgra32, null, p, W * 4);
-        r.Freeze();
-        return r;
+
+        public BitmapSource Resim()
+        {
+            var r = BitmapSource.Create(en, boy, 96, 96, PixelFormats.Bgra32, null, p, en * 4);
+            r.Freeze();
+            return r;
+        }
     }
 }
 

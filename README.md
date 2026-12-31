@@ -39,6 +39,12 @@ Every day has one plant. Finish a task and it sprouts, finish half and it flower
 
 Each month is a new garden, and the plants change with the season. Right-click Tiktik and open the Garden to see it, and use the arrows to look back.
 
+## A postcard every Sunday
+
+<img src="images/postcard.png" width="420" alt="A postcard with the week's seven plants, the number of finished tasks and a Tiktik stamp">
+
+On Sunday at 8 pm Tiktik waits with an envelope. Click it to see your week: seven plants, how many tasks you finished and your best day. You can save the card as a picture; it shows only numbers, never the names of your tasks. Missed it? Open it later from the right-click menu.
+
 ## Light on your computer
 
 It draws with the processor only, so your graphics card stays free. It uses about 45 MB of memory and pauses while a full-screen app is running.

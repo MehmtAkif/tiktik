@@ -61,6 +61,7 @@ public class Ayar
     public int odakDk { get; set; }          // odak sayacı, dakika
     public int molaDk { get; set; }
     public bool odakSes { get; set; }        // süre bitince ses çalsın mı
+    public string sonKart { get; set; }      // görülen son hafta kartının pazartesisi
     public string kisayol { get; set; }      // hızlı iş ekleme: "bosluk" (Ctrl+Shift+Boşluk), "t" (Alt+Shift+T) ya da "yok"
     public Ayar() { kisayol = "bosluk"; gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; kiyafet = gozlukGunu = ""; odakDk = 25; molaDk = 5; odakSes = true; }
 }
@@ -185,6 +186,7 @@ public class Widget
         bool yeniGun = Bugun() != cizilenGun;
         if (Yukle() || yeniGun) Tazele(yeniGun);
         if (tiktik != null) tiktik.YilbasiBak();
+        if (tiktik != null && KartVar && ayar.sonKart != Anahtar(HaftaKarti.Hafta(Tiktik.Simdi()))) tiktik.ZarfGetir();
     }
 
     internal static DateTime Bugun() { return Tiktik.Simdi().Date; }
@@ -508,7 +510,7 @@ public class Widget
         Ciz();
         if (takvim != null) takvim.MetinleriKur();
         // Seçilen düğme kendi olayı içinde silinmesin diye bir sonraki turda
-        Sonra(delegate { if (ayarlar != null) ayarlar.Ciz(); if (tanitim != null) tanitim.Ciz(); if (gardirop != null) gardirop.Ciz(); if (bahcePenceresi != null) bahcePenceresi.Ciz(); });
+        Sonra(delegate { if (ayarlar != null) ayarlar.Ciz(); if (tanitim != null) tanitim.Ciz(); if (gardirop != null) gardirop.Ciz(); if (bahcePenceresi != null) bahcePenceresi.Ciz(); if (haftaKarti != null) haftaKarti.Ciz(); });
     }
 
     internal void TiktikGorunusu()
@@ -565,6 +567,23 @@ public class Widget
     Bahce bahce;
     BahcePenceresi bahcePenceresi;
 
+    HaftaKarti haftaKarti;
+    bool KartVar { get { return HaftaKarti.Var(bahce, HaftaKarti.Hafta(Tiktik.Simdi())); } }
+
+    internal void KartAc()
+    {
+        if (haftaKarti == null && KartVar) haftaKarti = new HaftaKarti(this, bahce, HaftaKarti.Hafta(Tiktik.Simdi()), delegate { haftaKarti = null; BellegiBirak(); });
+        KartGoruldu();
+        if (haftaKarti != null) haftaKarti.Goster();
+    }
+
+    internal void KartGoruldu()
+    {
+        ayar.sonKart = Anahtar(HaftaKarti.Hafta(Tiktik.Simdi()));
+        AyarKaydet();
+        tiktik.ZarfBirak();
+    }
+
     DateTime sulananGun; int sulanan;   // o gün sulanan en büyük aşama
     int BugunAsama(DateTime gun) { var k = bahce.Al(gun); return k == null ? 0 : k.Asama; }
 
@@ -585,6 +604,7 @@ public class Widget
         tarihYazi.Text = t;
         if (!dosyaBozuk) bahce.Yaz(cizilenGun, biten, b.Count, geriAlindi, gorevler);
         if (bahcePenceresi != null) bahcePenceresi.Ciz();
+        if (haftaKarti != null) haftaKarti.Ciz();
         sonKalan = Kalan();
         if (takvim != null) takvim.Tazele();
         if (tiktik != null) tiktik.Ipucu("Tiktik: " + (sonKalan > 0 ? sonKalan + Dil.T(" iş kaldı", sonKalan == 1 ? " task left" : " tasks left") : Dil.T("bugünlük bir şey kalmadı", "nothing left for today")));
@@ -781,6 +801,7 @@ public class Widget
         }
         m.Items.Add(Oge(Dil.T("Haftalık takvim", "Weekly calendar"), TakvimAc));
         m.Items.Add(Oge(Dil.T("Bahçe", "Garden"), BahceAc));
+        if (KartVar) m.Items.Add(Oge(Dil.T("Haftanın kartı", "Weekly postcard"), KartAc));
         m.Items.Add(Oge(Dil.T("Gardırop", "Wardrobe"), GardiropAc));
         if (Kiyafet.Giyilen(ayar, Bugun()).Ad != "Güneş gözlüğü")
             m.Items.Add(Oge(GozlukVar ? Dil.T("Gözlüğü çıkar", "Take off the glasses") : Dil.T("Gözlük tak", "Put on glasses"),
