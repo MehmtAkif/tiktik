@@ -160,6 +160,11 @@ public class AyarPenceresi : Pencerecik
         icerik.Children.Add(AcilisAnahtari());
         icerik.Children.Add(Anahtar(Dil.T("Hep üstte dursun", "Always on top"), Dil.T("Kapalıyken pencerelerin arkasında kalır.", "When off, it stays behind other windows."),
             a.ustte, delegate(bool x) { a.ustte = x; widget.AyarKaydet(); widget.KatmanKur(); }));
+        var dolu = Widget.Yazi(Dil.T("Bu kısayolu başka bir program kullanıyor, öbürünü seç.", "Another program uses this shortcut, pick the other one."), 12, "Vurgu", new Thickness(8, 0, 8, 4));
+        Action doluBak = delegate { dolu.Visibility = widget.KisayolDolu ? Visibility.Visible : Visibility.Collapsed; };
+        icerik.Children.Add(Secenekler(Dil.T("Hızlı iş ekle", "Quick add"), a.kisayol, delegate(string d) { a.kisayol = d; widget.AyarKaydet(); widget.KisayolKur(); doluBak(); },
+            "bosluk", Dil.T("Ctrl+Shift+Boşluk", "Ctrl+Shift+Space"), "t", "Alt+Shift+T", "yok", Dil.T("Kapalı", "Off")));
+        icerik.Children.Add(dolu); doluBak();
         icerik.Children.Add(Widget.Yazi("Tiktik", 12, "Soluk", new Thickness(8, 12, 8, 3)));
         if (Karakter.EskiVar)
             icerik.Children.Add(Secenekler(Dil.T("Görünüş", "Look"), Karakter.Kulakli(a) ? "kulakli" : "eski", delegate(string d)

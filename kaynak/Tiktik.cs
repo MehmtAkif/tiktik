@@ -161,6 +161,25 @@ public partial class Tiktik
         return c;
     }
 
+    /// Hızlı ekleme kutusunun üstünde oturan kopyası, o günkü kıyafetiyle. poz(göz x, göz y, sevinç)
+    internal Canvas Kukla(out Action<double, double, bool> poz)
+    {
+        Canvas c = new Canvas(), k = new Canvas();
+        var p = GovdeKur(c, k, new Canvas());
+        Giydir(p, k, widget.Ayar, giydigi);
+        GozlukTak(p, widget.GozlukVar && giydigi.Ad != "Güneş gözlüğü");
+        poz = delegate(double gx, double gy, bool sevinc)
+        {
+            Canvas.SetLeft(p[4], 4 + gx); Canvas.SetLeft(p[5], 11 + gx);
+            Canvas.SetTop(p[4], 2 + gy); Canvas.SetTop(p[5], 2 + gy);
+            Canvas.SetTop(p[6], sevinc ? 1 : 4); Canvas.SetTop(p[7], sevinc ? 1 : 4);
+        };
+        return c;
+    }
+
+    /// Kutunun üstündeyken masaüstünde ikinci bir Tiktik görünmesin.
+    internal void Sakla(bool sakla) { ((UIElement)pencere.Content).Visibility = sakla && hal != Hal.Tutulu ? Visibility.Hidden : Visibility.Visible; }
+
     // ---------- dışarıdan çağrılanlar ----------
 
     public void Goster()

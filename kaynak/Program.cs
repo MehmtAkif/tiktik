@@ -61,7 +61,8 @@ public class Ayar
     public int odakDk { get; set; }          // odak sayacı, dakika
     public int molaDk { get; set; }
     public bool odakSes { get; set; }        // süre bitince ses çalsın mı
-    public Ayar() { gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; kiyafet = gozlukGunu = ""; odakDk = 25; molaDk = 5; odakSes = true; }
+    public string kisayol { get; set; }      // hızlı iş ekleme: "bosluk" (Ctrl+Shift+Boşluk), "t" (Alt+Shift+T) ya da "yok"
+    public Ayar() { kisayol = "bosluk"; gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; kiyafet = gozlukGunu = ""; odakDk = 25; molaDk = 5; odakSes = true; }
 }
 
 public static class Program
@@ -228,7 +229,7 @@ public class Widget
 
     static string YeniId() { return Guid.NewGuid().ToString("N").Substring(0, 8); }
 
-    void Kaydet()
+    bool Kaydet()
     {
         try
         {
@@ -245,8 +246,9 @@ public class Widget
             File.WriteAllText(gecici, sb.ToString(), new UTF8Encoding(false));
             if (File.Exists(dosyaYolu)) File.Replace(gecici, dosyaYolu, null); else File.Move(gecici, dosyaYolu);
             okunanZaman = File.GetLastWriteTimeUtc(dosyaYolu);
+            return true;
         }
-        catch (Exception) { Bildir(Dil.T("Kaydedilemedi", "Could not save")); }
+        catch (Exception) { Bildir(Dil.T("Kaydedilemedi", "Could not save")); return false; }
     }
 
     /// Diskteki son hâli alıp tek işi değiştirir; dışarıdan yapılan ekleme ezilmez.
@@ -373,7 +375,7 @@ public class Widget
         panel.SizeChanged += delegate { PanelMerkezi(); if (tiktik != null) tiktik.PanelDegisti(); };
         ((Button)pencere.FindName("Hafta")).Click += delegate { TakvimAc(); };
         menu.Click += delegate { Ac(AyarMenusu(), menu); };
-        neZaman.Click += delegate { Ac(ZamanMenusu(), neZaman); };
+        neZaman.Click += delegate { Ac(ZamanMenusu(secim, delegate(string z) { secim = z; YeniGuncelle(); Sonra(delegate { yeni.Focus(); }); }), neZaman); };
         yeni.TextChanged += delegate { YeniGuncelle(); };
         yeni.GotKeyboardFocus += delegate { BildirimiKapat(); YeniGuncelle(); };
         yeni.LostKeyboardFocus += delegate { YeniGuncelle(); };
@@ -406,6 +408,25 @@ public class Widget
         Say();
         BellegiBirak();
         if (ilkAcilis) TanitimAc();
+        if (kisayol == null) kisayol = new Kisayol(HizliAc);
+        KisayolKur();
+    }
+
+    // ---------- hızlı iş ekleme ----------
+
+    Kisayol kisayol;
+    HizliEkle hizli;
+
+    internal bool KisayolDolu { get { return kisayol.Dolu; } }
+    internal void KisayolKur() { kisayol.Kur(ayar.kisayol); }
+
+    /// Kısayola basılınca açar; açıkken basılırsa kapatır.
+    void HizliAc()
+    {
+        if (hizli != null) { bool eklendi = hizli.Eklendi; hizli.Kapat(!eklendi); if (!eklendi) return; }
+        hizli = new HizliEkle(this, tiktik, delegate { hizli = null; tiktik.Sakla(false); });
+        tiktik.Sakla(true);
+        hizli.Goster();
     }
 
     static string YeniIsYazisi { get { return Dil.T("Yeni iş ekle", "Add a task"); } }
@@ -691,22 +712,37 @@ public class Widget
 
     internal static string Birlestir(Gorev g) { return string.IsNullOrWhiteSpace(g.not) ? g.metin : g.metin + (char.IsDigit(g.not[0]) ? " # " : " #") + g.not; }
 
-    static string ZamanAdi(string z)
+    internal static string ZamanAdi(string z)
     {
+        if (z[0] == 't') return Dil.TamGun(TarihOku(z));
         if (z == "bugun") return Dil.T("Bugün", "Today");
         if (z == "yarin") return Dil.T("Yarın", "Tomorrow");
         if (z == "hergun") return Dil.T("Her gün", "Every day");
         return Dil.Her((DayOfWeek)(int.Parse(z.Substring(1)) % 7));
     }
 
-    ContextMenu ZamanMenusu()
+    static DateTime TarihOku(string z) { return DateTime.ParseExact(z.Substring(1), "yyyy-MM-dd", CultureInfo.InvariantCulture); }
+
+    /// "Yarına eklendi: ", "Added for tomorrow: "
+    internal static string EklendiYazisi(string z)
+    {
+        string[] gunler = { "pazara", "pazartesiye", "salıya", "çarşambaya", "perşembeye", "cumaya", "cumartesiye" };
+        if (z == "bugun") return Dil.T("Bugüne eklendi: ", "Added for today: ");
+        if (z == "yarin") return Dil.T("Yarına eklendi: ", "Added for tomorrow: ");
+        if (z == "hergun") return Dil.T("Her güne eklendi: ", "Added for every day: ");
+        if (z[0] == 'h') { int g = int.Parse(z.Substring(1)) % 7; return Dil.T("Her " + gunler[g] + " eklendi: ", "Added for every " + (DayOfWeek)g + ": "); }
+        var t = TarihOku(z).DayOfWeek; string ad = gunler[(int)t];
+        return Dil.T(char.ToUpper(ad[0], Dil.Kultur) + ad.Substring(1) + " eklendi: ", "Added for " + t + ": ");
+    }
+
+    internal ContextMenu ZamanMenusu(string secili, Action<string> secildi)
     {
         var m = new ContextMenu();
         foreach (var z in new[] { "bugun", "yarin", "hergun", "", "h1", "h2", "h3", "h4", "h5", "h6", "h7" })
         {
             if (z == "") { m.Items.Add(new Separator()); continue; }
             string sec = z;
-            m.Items.Add(Oge(ZamanAdi(z), delegate { secim = sec; YeniGuncelle(); Sonra(delegate { yeni.Focus(); }); }, z == secim));
+            m.Items.Add(Oge(ZamanAdi(z), delegate { secildi(sec); }, z == secili));
         }
         return m;
     }
@@ -891,19 +927,28 @@ public class Widget
     void Ekle()
     {
         if (yeni.Text.Trim().Length == 0) return;
-        Yukle();
-        var g = new Gorev { id = YeniId(), bitenler = new List<string>(), tekrar = "yok" };
-        Ayir(yeni.Text, g);
-        if (secim == "hergun") g.tekrar = "hergun";
-        else if (secim[0] == 'h') { g.tekrar = "haftalik"; g.gunler = new[] { int.Parse(secim.Substring(1)) }; }
-        else g.tarih = Anahtar(Bugun().AddDays(secim == "yarin" ? 1 : 0));
-        gorevler.Add(g);
-        Kaydet();
+        var g = YeniIs(yeni.Text, secim);
+        if (g == null) return; // kaydedilemedi, yazdığı yerinde kalsın
         string zaman = secim;
         secim = "bugun";
         yeni.Clear();
-        Ciz();
         if (!Gorunur(g, cizilenGun)) Bildir(Dil.T("Eklendi: ", "Added: ") + ZamanAdi(zaman));
+    }
+
+    /// İşi listeye ekleyip kaydeder; kaydedilemezse null döner.
+    internal Gorev YeniIs(string yazi, string zaman)
+    {
+        Yukle();
+        var g = new Gorev { id = YeniId(), bitenler = new List<string>(), tekrar = "yok" };
+        Ayir(yazi, g);
+        if (zaman == "hergun") g.tekrar = "hergun";
+        else if (zaman[0] == 'h') { g.tekrar = "haftalik"; g.gunler = new[] { int.Parse(zaman.Substring(1)) }; }
+        else if (zaman[0] == 't') g.tarih = zaman.Substring(1);
+        else g.tarih = Anahtar(Bugun().AddDays(zaman == "yarin" ? 1 : 0));
+        gorevler.Add(g);
+        if (!Kaydet()) { gorevler.Remove(g); return null; }
+        Ciz();
+        return g;
     }
 
     /// Yazı kutusunun yerinde kısa süreli mesaj.

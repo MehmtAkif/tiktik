@@ -9,6 +9,7 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 ## What the list does
 
 - Type a task, press Enter. Pick today, another day, every day, or the same weekday every week.
+- Press Ctrl+Shift+Space in any app to add a task without leaving it. Write the day in the task and it is understood: `tomorrow buy milk`, `gym every monday`. The shortcut is released while a full-screen game or video is open, and can be changed in Settings.
 - Add a note after a `#`: `Finish homework #Math`
 - Unfinished tasks move on to the next day and show how long they have been waiting.
 - Drag tasks between days in the weekly calendar.
