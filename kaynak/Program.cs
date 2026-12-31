@@ -336,6 +336,16 @@ public class Widget
         return g.bitenler.Count == 0 || g.bitenler.Contains(a); // bitmeyen ertesi güne kalır
     }
 
+    /// Önceki günlerden taşınan tek seferlik işin altında yazar; o gün eklenende ve tekrarlayanda boştur.
+    internal static string NeZamandan(Gorev g, DateTime gun)
+    {
+        DateTime t;
+        if (g.tekrar != "yok" || !DateTime.TryParseExact(g.tarih, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) return null;
+        int fark = (gun.Date - t).Days;
+        if (fark < 1) return null;
+        return fark == 1 ? Dil.T("dünden kaldı", "from yesterday") : Dil.T(fark + " gündür bekliyor", "waiting for " + fark + " days");
+    }
+
     static bool Bitti(Gorev g, DateTime gun) { return g.bitenler.Contains(Anahtar(gun)); }
 
     // ---------- görünüm ----------
@@ -560,7 +570,8 @@ public class Widget
         var metin = Yazi(g.metin, 13.5, "Yazi", new Thickness(0, 0, 22, 0));
         var ic = new StackPanel();
         ic.Children.Add(metin);
-        if (!string.IsNullOrWhiteSpace(g.not)) ic.Children.Add(Yazi(g.not, 11.5, "Soluk", new Thickness(0, 1, 22, 0)));
+        string alt = string.Join(" · ", new[] { g.not, NeZamandan(g, gun) }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        if (alt != "") ic.Children.Add(Yazi(alt, 11.5, "Soluk", new Thickness(0, 1, 22, 0)));
 
         var kutu = new CheckBox { IsChecked = Bitti(g, gun), Content = ic };
         kutu.SetResourceReference(FrameworkElement.StyleProperty, "Is");

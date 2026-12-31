@@ -196,6 +196,11 @@ public static class ListeTesti
         De("araliklar", Dil.Aralik(new DateTime(2026, 12, 28), new DateTime(2027, 1, 3)) == "December 28 – January 3" && Dil.Aralik(new DateTime(2026, 12, 21), new DateTime(2026, 12, 27)) == "December 21 – 27");
         Dil.Kur("tr");
         De("araliklar tr", Dil.Aralik(new DateTime(2026, 12, 28), new DateTime(2027, 1, 3)) == "28 Aralık – 3 Ocak" && Dil.Aralik(new DateTime(2026, 12, 21), new DateTime(2026, 12, 27)) == "21 – 27 Aralık" && Dil.Her(DayOfWeek.Monday) == "Her pazartesi");
+        Dil.Kur("en");
+        var kalanIs = new Gorev{ tekrar = "yok", tarih = "2026-12-30" };
+        De("Ingilizce dunden kalan", Widget.NeZamandan(kalanIs, new DateTime(2026, 12, 31)) == "from yesterday" && Widget.NeZamandan(kalanIs, new DateTime(2027, 1, 2)) == "waiting for 3 days");
+        Dil.Kur("tr");
+        De("rutin ve bozuk tarihte bos", Widget.NeZamandan(new Gorev{ tekrar = "hergun", tarih = "2026-12-30" }, new DateTime(2026, 12, 31)) == null && Widget.NeZamandan(new Gorev{ tekrar = "yok", tarih = "?" }, new DateTime(2026, 12, 31)) == null);
         Dil.Kur("windows");
         De("windows dili", Dil.En == (CultureInfo_().TwoLetterISOLanguageName != "tr"));
         // hatalar
@@ -247,13 +252,14 @@ public static class ListeTesti
             if(Directory.Exists(gk)) Directory.Delete(gk, true);
             Directory.CreateDirectory(gk);
             File.WriteAllText(Path.Combine(gk, "ayarlar.json"), "{\"dil\":\"tr\"}");
-            File.WriteAllText(Path.Combine(gk, "gorevler.json"), "{\"gorevler\":[{\"metin\":\"Kalan\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-30\"},{\"metin\":\"Biten\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-30\",\"bitenler\":[\"2026-12-30\"]},{\"metin\":\"Su\",\"tekrar\":\"hergun\",\"bitenler\":[\"2026-12-30\"]},{\"metin\":\"Yeni\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-31\"}]}");
+            File.WriteAllText(Path.Combine(gk, "gorevler.json"), "{\"gorevler\":[{\"metin\":\"Kalan\",\"not\":\"Okul\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-30\"},{\"metin\":\"Biten\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-30\",\"bitenler\":[\"2026-12-30\"]},{\"metin\":\"Su\",\"tekrar\":\"hergun\",\"bitenler\":[\"2026-12-30\"]},{\"metin\":\"Yeni\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-31\"}]}");
             DateTime an = new DateTime(2026, 12, 30, 23, 59, 40);
             Tiktik.DenemeSaati = () => an;
             var wg = new Widget(gk);
             wg.Goster();
             Bekle(0.4);
             Func<string> yz = () => Yazilar((Window)G(wg, "pencere"));
+            De("ayni gun bir sey yazmaz", !yz().Contains("kaldı") && !yz().Contains("bekliyor"));
             De("23:59 eski gun: "+yz(), yz().Contains("30 Aralık") && yz().Contains("Biten") && !yz().Contains("Yeni|") && yz().Contains("2/3"));
             C(wg, "DakikaBak");
             De("gun donmeden degismez", yz().Contains("30 Aralık"));
@@ -261,10 +267,13 @@ public static class ListeTesti
             C(wg, "DakikaBak");
             Bekle(0.5);
             De("00:00 yeni gun: "+yz(), yz().Contains("31 Aralık") && yz().Contains("Kalan") && yz().Contains("Yeni") && !yz().Contains("Biten") && yz().Contains("0/3") && !wg.PanelYeri.IsEmpty);
+            De("tasinan iste dunden kaldi yazar, yenide yazmaz", yz().Contains("Okul · dünden kaldı") && yz().Split(new[]{ "dünden kaldı" }, StringSplitOptions.None).Length == 2);
+            Cek(wg, "panel-dunden");
             an = new DateTime(2027, 1, 1, 0, 0, 20);
             C(wg, "DakikaBak");
             Bekle(1.2);
             De("yilbasi gecesi: gun doner, fisek patlar", yz().Contains("1 Ocak") && G(G(wg, "tiktik"), "fisek") != null);
+            De("ertesi gun sayar", yz().Contains("Okul · 2 gündür bekliyor") && yz().Contains("Yeni|dünden kaldı"));
             ((Tiktik)G(wg, "tiktik")).Kapat();
             Tiktik.DenemeSaati = null;
         }

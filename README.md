@@ -10,7 +10,7 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 
 - Type a task, press Enter. Pick today, another day, every day, or the same weekday every week.
 - Add a note after a `#`: `Finish homework #Math`
-- Unfinished tasks move on to the next day.
+- Unfinished tasks move on to the next day and show how long they have been waiting.
 - Drag tasks between days in the weekly calendar.
 - Deleted something by mistake? Undo it.
 
