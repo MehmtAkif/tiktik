@@ -1,4 +1,4 @@
-// Odak penceresi: süreler burada ayarlanır, çalışırken ve molada aynı pencere kalan süreyi gösterir. Sayacın kendisi Odak.cs içinde.
+﻿// Odak penceresi: süreler burada ayarlanır, çalışırken ve molada aynı pencere kalan süreyi gösterir. Sayacın kendisi Odak.cs içinde.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,7 +13,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Path = System.Windows.Shapes.Path;
 
-public class OdakPenceresi : Pencerecik
+public partial class OdakPenceresi : Pencerecik
 {
     const int B = 5;
     static readonly int[][] Hazirlar = { new[] { 25, 5 }, new[] { 50, 10 }, new[] { 90, 15 } };
@@ -27,6 +27,7 @@ public class OdakPenceresi : Pencerecik
     public OdakPenceresi(Widget w, Action kapandi) : base(w, kapandi)
     {
         pencere.Width = 350;
+        BaslikKur();
         pencere.Closing += delegate { SureyiAl(); };
     }
 
@@ -44,9 +45,10 @@ public class OdakPenceresi : Pencerecik
         kare = !kare; oynat(kare);
     }
 
-    /// Süre kutusuna yazarken Esc pencereyi değil yazıyı kapatır.
+    /// Süre kutusuna yazarken Esc pencereyi değil yazıyı kapatır, hafta sayfasından ana sayfaya döner.
     protected override bool Esc()
     {
+        if (hafta.HasValue) { Sayfa(null); return true; }
         if (sureKutusu == null || !sureKutusu.IsKeyboardFocused) return false;
         sureKutusu.Text = ""; Keyboard.ClearFocus();
         return true;
@@ -54,8 +56,13 @@ public class OdakPenceresi : Pencerecik
 
     protected override void Doldur()
     {
-        ad.Text = Dil.T("Odak", "Focus");
         cizilen = Durum; sureKutusu = null;
+        if (T.Odak != Tiktik.Asama.Yok) hafta = null;
+        geri.Visibility = hafta.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        geri.ToolTip = Dil.T("Geri", "Back"); AutomationProperties.SetName(geri, Dil.T("Geri", "Back"));
+        ad.Margin = new Thickness(hafta.HasValue ? 24 : 0, 0, 0, 0);
+        if (hafta.HasValue) { HaftaSayfasi(); return; }
+        ad.Text = Dil.T("Odak", "Focus");
         bool calisma = T.Odak == Tiktik.Asama.Calisma || T.Odak == Tiktik.Asama.Yok;
         var sahne = new Canvas { Width = 280, Height = 116 };
         RenderOptions.SetEdgeMode(sahne, EdgeMode.Aliased);
@@ -118,17 +125,8 @@ public class OdakPenceresi : Pencerecik
         kutu.PreviewKeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; basla.Focus(); } };
         icerik.Children.Add(basla);
 
-        var b = widget.OdakKaydi.Al(Widget.Bugun());
-        if (b[1] > 0) icerik.Children.Add(Orta(Ozet(b[0], b[1]), 12, "Soluk", 8));
+        OzetDugmesi();
         goster();
-    }
-
-    /// "Bugün 2 tur, 50 dakika"
-    internal static string Ozet(int tur, int dk)
-    {
-        string sureYazi = dk < 60 ? dk + Dil.T(" dakika", dk == 1 ? " minute" : " minutes")
-            : dk / 60 + Dil.T(" saat", dk / 60 == 1 ? " hour" : " hours") + (dk % 60 > 0 ? " " + dk % 60 + Dil.T(" dakika", dk % 60 == 1 ? " minute" : " minutes") : "");
-        return Dil.T("Bugün ", "Today: ") + (tur > 0 ? tur + Dil.T(" tur, ", tur == 1 ? " round, " : " rounds, ") : "") + sureYazi;
     }
 
     /// Kutuya yazılan dakikayı ayara geçirir; boş ya da anlamsızsa eskisi kalır.
@@ -251,6 +249,24 @@ public class OdakKaydi
     }
 
     public int[] Al(DateTime gun) { int[] x; return gunler.TryGetValue(Widget.Anahtar(gun), out x) ? x : new[] { 0, 0 }; }
+
+    /// Haftanın toplam turu ve dakikası.
+    public int[] Hafta(DateTime pazartesi)
+    {
+        var l = Enumerable.Range(0, 7).Select(i => Al(pazartesi.AddDays(i))).ToList();
+        return new[] { l.Sum(x => x[0]), l.Sum(x => x[1]) };
+    }
+
+    /// Kaydı olan ilk gün.
+    public DateTime? Ilk
+    {
+        get
+        {
+            DateTime g;
+            foreach (var k in gunler) if (k.Value[1] > 0 && DateTime.TryParseExact(k.Key, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out g)) return g;
+            return null;
+        }
+    }
 
     public void Ekle(DateTime gun, int tur, int dakika)
     {

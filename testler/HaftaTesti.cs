@@ -149,6 +149,7 @@ public static class HaftaTesti
         W(w, "DakikaBak"); De("ayni hafta ikinci kez gelmez", !t.ZarfVar);
         string y = KartYazi(w); Console.WriteLine(y);
         De("kart yazilari", y.Contains("Bu hafta|24 iş bitirdin!|En iyi günün pazartesiydi.|2 ağaç, 3 çiçek.") && y.Contains("Pzt|7/7|Sal|3/6") && y.Contains("|3|OCAK"));
+        De("odaksiz haftada odak satiri yok", !y.Contains("odaklandın")); w.OdakKaydi.Ekle(new DateTime(2026, 12, 28), 4, 100); w.OdakKaydi.Ekle(new DateTime(2027, 1, 3), 12, 300); w.OdakKaydi.Ekle(new DateTime(2027, 1, 4), 9, 999); ((HaftaKarti)Kart(w)).Ciz(); De("haftanin odagi kartta", KartYazi(w).Contains("3 çiçek.|6 saat 40 dakika odaklandın."));
         KartCek(w, "kart-1.png");
         var g = w.Gorevler.First(q => q.metin == "is1"); w.Degistir(g.id, q => q.bitenler.Add("2027-01-03")); W(w, "Say", false);
         De("acikken is bitince guncellenir", KartYazi(w).Contains("25 iş bitirdin!") && KartYazi(w).Contains("1 filiz."));
@@ -179,8 +180,8 @@ public static class HaftaTesti
         doldur("2027-02-01", new[]{ c(0,6), c(0,6), c(0,7), c(0,7), c(0,5), c(0,5), c(0,5) }); kur(gn("2027-02-07 21:00")); W(w, "DakikaBak");
         De("hic is bitmeyen haftada zarf da kart da yok", !t.ZarfVar && !Menu(w).Contains("Haftanın kartı")); W(w, "KartAc"); De("acilmaya calisilsa da acilmaz", Kart(w) == null);
         doldur("2027-10-04", new[]{ null, null, c(6,6), c(1,5), c(4,6), c(3,3), c(4,4) }); kur(gn("2027-10-10 21:00")); ay.kiyafet = "yok"; t.Giyin(); W(w, "KartAc"); De("ilk iki gunu olmayan hafta", KartYazi(w).Contains("çarşambaydı.|3 ağaç, 1 çiçek, 1 filiz.")); KartCek(w, "kart-3.png"); A<Window>(Kart(w), "pencere").Close();
-        doldur("2027-06-28", new[]{ c(5,5), c(3,5), c(6,6), c(1,5), c(4,6), c(8,8), c(4,4) }); kur(gn("2027-07-05 21:00")); Dil.Kur("en"); W(w, "KartAc");
-        De("Ingilizce: "+KartYazi(w), KartYazi(w).Contains("Last week|31 tasks done!|Your best day was Saturday.|4 trees, 2 flowers, 1 sprout.") && Menu(w).Contains("Weekly postcard")); KartCek(w, "kart-4.png"); A<Window>(Kart(w), "pencere").Close();
+        w.OdakKaydi.Ekle(new DateTime(2027, 6, 30), 30, 22*60+45); doldur("2027-06-28", new[]{ c(5,5), c(3,5), c(6,6), c(1,5), c(4,6), c(8,8), c(4,4) }); kur(gn("2027-07-05 21:00")); Dil.Kur("en"); W(w, "KartAc");
+        De("Ingilizce: "+KartYazi(w), KartYazi(w).Contains("Last week|31 tasks done!|Your best day was Saturday.|4 trees, 2 flowers, 1 sprout.") && KartYazi(w).Contains("22 hours 45 minutes of focus.") && Menu(w).Contains("Weekly postcard")); { var ot = A<Canvas>(Kart(w), "kart").Children.OfType<TextBlock>().First(q => q.Text.Contains("focus")); ot.Measure(new Size(999, 99)); De("uzun sure dugmeye degmez", Canvas.GetLeft(ot)+ot.DesiredSize.Width < 450-24-112); } KartCek(w, "kart-4.png"); A<Window>(Kart(w), "pencere").Close();
         Sayfa("zarf.png", 2);
     }
 }

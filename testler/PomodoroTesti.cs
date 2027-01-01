@@ -85,7 +85,7 @@ public static class PomodoroTesti
         var op = G(w, "odakPenceresi"); var p = (Window)G(op, "pencere");
         Func<TextBox> kutu = () => Bul<TextBox>((Visual)p.Content).First();
         Func<string> secili = () => string.Join(",", Bul<Button>((Visual)p.Content).Where(b => (b.Tag as string) == "secili").Select(b => b.Content as string));
-        De("25:00 acilir, 25/5 secili", kutu().Text == "25:00" && secili() == "25 / 5"); De("bos gunde ozet yok", !Yazilar(p).Contains("Bugün")); Cek(p, "hazir");
+        De("25:00 acilir, 25/5 secili", kutu().Text == "25:00" && secili() == "25 / 5"); De("kayit yokken ozet dugmesi yok", !Yazilar(p).Contains("Bu hafta") && !Yazilar(p).Contains("özet")); Cek(p, "hazir");
         Bas(p, "Çalışmayı uzat"); De("arti bes dakika ekler, hazir secim kalkar", kutu().Text == "30:00" && secili() == "" && ay.odakDk == 30);
         Bas(p, "50 dakika çalışma, 10 dakika mola"); De("hazir secim ikisini degistirir", ay.odakDk == 50 && ay.molaDk == 10 && secili() == "50 / 10" && Yazilar(p).Contains("10 dk"));
         kutu().Focus(); Bekle(0.1); De("tiklayinca yalniz dakika", kutu().Text == "50" && kutu().SelectedText == "50");
@@ -105,13 +105,26 @@ public static class PomodoroTesti
         an = an.AddSeconds(18*60); Bekle(1.3); De("molaya kendisi gecer, is sormaz", t.Odak == Tiktik.Asama.Mola && Yazilar(p).Contains("Mola, 1 tur tamam") && !Yazilar(p).Contains("bitti mi")); Cek(p, "molada");
         an = an.AddMinutes(6); Bekle(1.3); De("mola bitince bekler", t.Odak == Tiktik.Asama.Bekleme && Yazilar(p).Contains("25:00|Mola bitti")); Cek(p, "mola bitti");
         Bas(p, "Sıradaki tur"); De("siradaki tur", t.Tur == 1 && Yazilar(p).Contains("2. tur")); Cek(p, "ikinci tur");
-        Bas(p, "Bırak"); De("birakinca basa doner, gunun ozeti yazar", t.Odak == Tiktik.Asama.Yok && Yazilar(p).Contains("Bugün 1 tur, 25 dakika")); Cek(p, "ozet");
+        Bas(p, "Bırak"); De("birakinca basa doner, haftayi yazar", t.Odak == Tiktik.Asama.Yok && Dugme(p, "Bu hafta 25 dk") != null); Cek(p, "ozet");
         for(int i = 0; i<4; i++){ t.OdakBaslat(); if(i == 3){ Bekle(0.1); De("son turda uzun molayi soyler", Yazilar(p).Contains("4. tur, sonra 15 dakika uzun mola")); } an = an.AddMinutes(26); Bekle(1.3); }
         De("uzun mola", Yazilar(p).Contains("Uzun mola, 4 tur tamam")); Cek(p, "uzun mola"); Bas(p, "Bırak");
-        De("ozet saatle", Yazilar(p).Contains("Bugün 5 tur, 2 saat 5 dakika") && OdakPenceresi.Ozet(0, 60) == "Bugün 1 saat");
+        De("ozet saatle", Dugme(p, "Bu hafta 2 saat 5 dk") != null && OdakPenceresi.Uzun(60) == "1 saat" && OdakPenceresi.Kisa(60) == "1 saat" && OdakPenceresi.Uzun(125) == "2 saat 5 dakika" && OdakPenceresi.Kisa(0) == "0 dk");
+        // Hafta sayfası (salı 5 Ocak 2027)
+        Func<string, StackPanel> sutun = g => Bul<StackPanel>((Visual)p.Content).First(s => AutomationProperties.GetName(s).StartsWith(g+":"));
+        Func<string, double> boy = g => ((Border)((Border)sutun(g).Children[0]).Child).Height;
+        Action<string, RoutedEvent> fare = (g, o) => sutun(g).RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0){ RoutedEvent = o });
+        var kayit = w.OdakKaydi; kayit.Ekle(new DateTime(2027, 1, 4), 10, 250); kayit.Ekle(new DateTime(2026, 12, 29), 2, 50); kayit.Ekle(new DateTime(2026, 12, 17), 0, 7);
+        Bas(p, "Bu hafta 2 saat 5 dk"); De("basinca hafta acilir", Yazilar(p).Contains("Bu hafta|") && Yazilar(p).Contains("6 saat 15 dk|15 tur, bugün 2 saat 5 dakika|") && Yazilar(p).Contains("4 – 10 Ocak") && Dugme(p, "Başla") == null); Cek(p, "hafta");
+        De("sutunlar oranli, bos gun bos", boy("Pazartesi") == 130 && boy("Salı") == 65 && boy("Çarşamba") == 0 && AutomationProperties.GetName(sutun("Pazartesi")) == "Pazartesi: 4 saat 10 dk, 10 tur");
+        fare("Pazartesi", Mouse.MouseEnterEvent); De("fareyle gunun suresi yazar", Yazilar(p).Contains("4 saat 10 dk|Pazartesi, 10 tur|")); Cek(p, "hafta, fareyle"); fare("Pazartesi", Mouse.MouseLeaveEvent); De("fare cekilince hafta geri gelir", Yazilar(p).Contains("6 saat 15 dk|15 tur")); fare("Pazar", Mouse.MouseEnterEvent); De("gelmemis gun tepki vermez", Yazilar(p).Contains("6 saat 15 dk|15 tur"));
+        De("ileri kapali", !Dugme(p, "Sonraki hafta").IsEnabled); Bas(p, "Önceki hafta"); De("gecen hafta", Yazilar(p).Contains("Geçen hafta|") && Yazilar(p).Contains("50 dk|2 tur|") && Yazilar(p).Contains("28 Aralık – 3 Ocak")); Bas(p, "Önceki hafta"); De("bos hafta", Yazilar(p).Contains("2 hafta önce|") && Yazilar(p).Contains("0 dk|Odak kaydı yok|")); Cek(p, "bos hafta");
+        Bas(p, "Önceki hafta"); De("ilk haftada durur, tursuz hafta", Yazilar(p).Contains("7 dk| |") && !Dugme(p, "Önceki hafta").IsEnabled && Dugme(p, "Sonraki hafta").IsEnabled);
+        C(op, "Esc"); De("Esc ana sayfaya doner", Yazilar(p).StartsWith("Odak|") && Dugme(p, "Başla") != null && Dugme(p, "Geri") == null && p.IsVisible); Bas(p, "Bu hafta 6 saat 15 dk"); Bas(p, "Geri"); De("geri dugmesi", Dugme(p, "Başla") != null && kutu().Text == "25:00"); Cek(p, "ana sayfa, ozetli");
+        Bas(p, "Bu hafta 6 saat 15 dk"); t.OdakBaslat(); Bekle(0.1); De("sayac baslayinca sayfa kapanir", Yazilar(p).Contains("1. tur") && Dugme(p, "Geri") == null); t.OdakBirak(); Bekle(0.1);
+        an = an.AddDays(7); Bas(p, "Mola: uzat"); C(op, "Ciz"); De("yeni haftada eskiye yol kalir", Dugme(p, "Haftalık özet") != null); an = an.AddDays(-7); ay.molaDk = 5;
         p.Close(); Bekle(0.2); De("kapaninca birakilir", G(w, "odakPenceresi") == null);
         t.OdakBaslat(); C(w, "OdakAc"); Bekle(0.3); p = (Window)G(G(w, "odakPenceresi"), "pencere"); De("sayac pencere kapaliyken de isler, acinca gosterir", Yazilar(p).Contains("1. tur")); t.OdakBirak(); Bekle(0.1);
-        ay.dil = "en"; ay.gorunum = "acik"; w.RenkleriKur(); w.DilDegisti(); Bekle(0.4); Console.WriteLine(Yazilar(p)); De("Ingilizce", Yazilar(p).Contains("Long break") && Yazilar(p).Contains("Today: 5 rounds, 2 hours 5 minutes") && Dugme(p, "Start") != null); Cek(p, "acik, Ingilizce");
+        ay.dil = "en"; ay.gorunum = "acik"; w.RenkleriKur(); w.DilDegisti(); Bekle(0.4); Console.WriteLine(Yazilar(p)); De("Ingilizce", Yazilar(p).Contains("Long break") && Dugme(p, "This week 6 h 15 min") != null && Dugme(p, "Start") != null); Bas(p, "This week 6 h 15 min"); De("Ingilizce hafta", Yazilar(p).Contains("This week|") && Yazilar(p).Contains("15 rounds, today 2 hours 5 minutes") && Yazilar(p).Contains("January 4 – 10")); an = an.AddDays(3); kayit.Ekle(new DateTime(2027, 1, 6), 4, 100); kayit.Ekle(new DateTime(2027, 1, 7), 7, 175); kayit.Ekle(new DateTime(2027, 1, 8), 3, 75); C(G(w, "odakPenceresi"), "Ciz"); De("gun gecince parlak sutun da gecer", ((Border)((Border)sutun("Friday").Children[0]).Child).Opacity == 1 && ((Border)((Border)sutun("Tuesday").Children[0]).Child).Opacity < 1); Cek(p, "hafta, Ingilizce"); Bas(p, "Back"); De("dugme de yenilenir", Dugme(p, "This week 12 h 5 min") != null); Cek(p, "acik, Ingilizce"); an = an.AddDays(-3);
         ay.kiyafet = "Sihirbaz şapkası"; t.Giyin(); Bas(p, "Start"); an = an.AddSeconds(438); Bekle(1.2); Cek(p, "sapkali"); De("Ingilizce tur", Yazilar(p).Contains("Round 1, then a 5-minute break"));
         an = an.AddMinutes(18); Bekle(1.3); De("Ingilizce mola", Yazilar(p).Contains("Break, 1 round done")); Cek(p, "sapkali mola");
         t.OdakBirak(); p.Close(); Bekle(0.1);

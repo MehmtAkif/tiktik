@@ -92,7 +92,10 @@ public class HaftaKarti
         Yaz(ana, El, 24, murekkep, 24, 255, -1, false);
         Yaz(s1, El, 13, murekkep, 24, 297, -1, false);
         Yaz(s2, El, 13, murekkep, 24, 324, -1, false);
-        AutomationProperties.SetName(pencere, bas + ": " + ana + " " + s1 + " " + s2);
+        int odak = widget.OdakKaydi.Hafta(pazartesi)[1];
+        string s3 = odak == 0 ? "" : OdakPenceresi.Uzun(odak) + Dil.T(" odaklandın.", " of focus.");
+        if (s3 != "") Yaz(s3, El, 13, murekkep, 24, 351, -1, false);
+        AutomationProperties.SetName(pencere, (bas + ": " + ana + " " + s1 + " " + s2 + " " + s3).Trim());
         Pul(pazar);
 
         var x_ = Dugme("✕", Dil.T("Kapat", "Close"), 12, "#8B8371", pencere.Close);

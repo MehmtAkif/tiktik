@@ -40,9 +40,11 @@ When a task is due, Tiktik rings a bell until you answer. Press OK, or "In 10 mi
 
 ## Focus together
 
-<img src="images/focus.png" width="640" alt="The focus window before starting, while working and during a break">
+<img src="images/focus.png" width="640" alt="The focus window before starting, while working, and the page with the week's focus time">
 
-A simple pomodoro timer: right-click Tiktik and open Focus. Click the big time and type any length up to 180 minutes, or pick 25/5, 50/10 or 90/15. Every fourth round ends with a long break. You can pause, and the window adds up your rounds and minutes for the day.
+A simple pomodoro timer: right-click Tiktik and open Focus. Click the big time and type any length up to 180 minutes, or pick 25/5, 50/10 or 90/15. Every fourth round ends with a long break. You can pause at any time.
+
+Your focus time for the week is on the button below Start. Click it for a page with a bar for each day; point at a day for its time and rounds, and use the arrows to look back at earlier weeks.
 
 While you work, Tiktik sits at its desk and writes with the time left above its head. On breaks it has tea and plays ball. You can close the window; the timer keeps going.
 
@@ -58,7 +60,7 @@ Each month is a new garden, and the plants change with the season. Right-click T
 
 <img src="images/postcard.png" width="420" alt="A postcard with the week's seven plants, the number of finished tasks and a Tiktik stamp">
 
-On Sunday at 8 pm Tiktik waits with an envelope. Click it to see your week: seven plants, how many tasks you finished and your best day. You can save the card as a picture; it shows only numbers, never the names of your tasks. Missed it? Open it later from the right-click menu.
+On Sunday at 8 pm Tiktik waits with an envelope. Click it to see your week: seven plants, how many tasks you finished, your best day and how long you focused. You can save the card as a picture; it shows only numbers, never the names of your tasks. Missed it? Open it later from the right-click menu.
 
 ## Light on your computer
 
