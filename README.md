@@ -8,7 +8,8 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 
 ## What the list does
 
-- Type a task, press Enter. Pick today, another day, every day, or the same weekday every week.
+- Type a task, press Enter. Buttons under the box set it for today, tomorrow or a later day.
+- Add routines with "+ Add a routine": every day, or only on the weekdays you pick. Any task can become a routine from its menu.
 - Press Ctrl+Shift+Space in any app to add a task without leaving it. Write the day in the task and it is understood: `tomorrow buy milk`, `gym every monday`. The shortcut is released while a full-screen game or video is open, and can be changed in Settings.
 - Add a note after a `#`: `Finish homework #Math`
 - Unfinished tasks move on to the next day and show how long they have been waiting.
@@ -23,13 +24,20 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 - Hangs from your mouse and flies when you throw it.
 - Rides a balloon up to your desktop icons and sits on them. Drag the folder away and it falls.
 - Dances when a music app such as Spotify is playing. It only checks the sound level and records nothing.
-- Focuses with you: start the timer from the right-click menu and Tiktik sits down at its desk and writes until the break, then has tea and plays ball. Work and break lengths are in Settings.
-- Reads a book on days with a "study" task, and wears glasses on exam day (`Study #Exam December 30`).
+- Reads a book on days with a "study" task.
 - Reminds you to stretch, and to drink water if "drink water" is on your list.
 
 A new outfit every day, or pick one yourself: right-click Tiktik and open the Wardrobe. There are 13 outfits and eight colors:
 
 <img src="images/outfits.gif" width="200" alt="Tiktik in different outfits and colors">
+
+## Focus together
+
+<img src="images/focus.png" width="640" alt="The focus window before starting, while working and during a break">
+
+A simple pomodoro timer: right-click Tiktik and open Focus. Click the big time and type any length up to 180 minutes, or pick 25/5, 50/10 or 90/15. Every fourth round ends with a long break. You can pause, and the window adds up your rounds and minutes for the day.
+
+While you work, Tiktik sits at its desk and writes with the time left above its head. On breaks it has tea and plays ball. You can close the window; the timer keeps going.
 
 ## The garden
 
@@ -74,7 +82,7 @@ English and Turkish. It follows Windows, or you can choose in Settings.
 
 C# and WPF, no packages. Names and comments in the code are in Turkish. The source is in `kaynak` ("source"), and `Tiktik.exe --veri <folder>` opens a separate list for testing.
 
-Run the tests with Python 3: `py -3 testler/calistir.py`. They run on a separate hidden desktop, so they do not touch your screen, mouse or list, and take under a minute.
+Run the tests with Python 3: `py -3 testler/calistir.py`. They run on a separate hidden desktop, so they do not touch your screen, mouse or list, and take about a minute.
 
 ## License
 

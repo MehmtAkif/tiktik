@@ -28,7 +28,7 @@ public abstract class Pencerecik
         kapat = (Button)pencere.FindName("Kapat");
         kapat.Click += delegate { pencere.Close(); };
         ((Grid)pencere.FindName("Baslik")).MouseLeftButtonDown += delegate { try { pencere.DragMove(); } catch (InvalidOperationException) { } };
-        pencere.PreviewKeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Escape) { e.Handled = true; pencere.Close(); } };
+        pencere.PreviewKeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Escape) { e.Handled = true; if (!Esc()) pencere.Close(); } };
         pencere.Closed += delegate { kapandi(); };
     }
 
@@ -48,6 +48,7 @@ public abstract class Pencerecik
     }
 
     protected abstract void Doldur();
+    protected virtual bool Esc() { return false; }   // Esc'i pencere kendisi kullandıysa true
 
     // ---------- ortak parçalar ----------
 
@@ -181,9 +182,7 @@ public class AyarPenceresi : Pencerecik
             Dil.T("Bir saat aralıksız oturunca esnemeyi, listende “su iç” varsa suyu.", "To stretch after an hour of sitting, and to drink water if “drink water” is on your list."),
             a.hatirlat, delegate(bool x) { a.hatirlat = x; widget.AyarKaydet(); }));
 
-        icerik.Children.Add(Widget.Yazi(Dil.T("Odak sayacı", "Focus timer"), 12, "Soluk", new Thickness(8, 12, 8, 3)));
-        icerik.Children.Add(Dakikalar(Dil.T("Çalışma", "Work"), a.odakDk, delegate(int d) { a.odakDk = d; }, 15, 25, 45, 60));
-        icerik.Children.Add(Dakikalar(Dil.T("Mola", "Break"), a.molaDk, delegate(int d) { a.molaDk = d; }, 5, 10, 15));
+        icerik.Children.Add(Widget.Yazi(Dil.T("Odak", "Focus"), 12, "Soluk", new Thickness(8, 12, 8, 3)));
         icerik.Children.Add(Anahtar(Dil.T("Süre bitince ses çalsın", "Play a sound when time is up"), null, a.odakSes, delegate(bool x) { a.odakSes = x; widget.AyarKaydet(); }));
 
         var alt = new StackPanel { Orientation = Orientation.Horizontal };
@@ -197,14 +196,6 @@ public class AyarPenceresi : Pencerecik
         DockPanel.SetDock(surum, Dock.Right);
         satir.Children.Add(surum); satir.Children.Add(alt);
         icerik.Children.Add(satir);
-    }
-
-    /// Süre bir sonraki turda geçerli olur.
-    FrameworkElement Dakikalar(string metin, int secili, Action<int> degisti, params int[] secenekler)
-    {
-        var l = new List<string>();
-        foreach (int d in secenekler) { l.Add(d.ToString()); l.Add(d + Dil.T(" dk", " min")); }
-        return Secenekler(metin, secili.ToString(), delegate(string d) { degisti(int.Parse(d)); widget.AyarKaydet(); }, l.ToArray());
     }
 }
 
@@ -223,9 +214,6 @@ public class Gardirop : Pencerecik
         Ekle(raf, grup, "yok", null, null);
         foreach (var k in Kiyafet.Hepsi) Ekle(raf, grup, k.Ad, null, null);
         icerik.Children.Add(raf);
-        var g = Anahtar(Dil.T("Bugün gözlük taksın", "Wear glasses today"), Dil.T("Sınav günlerinde kendisi takar.", "Tiktik puts them on by itself on exam days."), widget.GozlukVar, widget.GozlukAyarla);
-        g.Margin = new Thickness(0, 8, 0, 0);
-        icerik.Children.Add(g);
     }
 
     void Ekle(Panel raf, string grup, string deger, string yazi, string ipucu)
@@ -286,7 +274,7 @@ public class Tanitim : Pencerecik
             ad.Text = Dil.T("İşini yaz, bitince tik at", "Write it down, tick it off");
             Sahne("sevinc", 1, 1, null);
             s.Children.Add(Satir(Dil.T("Eklemek için", "To add"), Dil.T("panelin altındaki kutuya yaz, Enter'a bas.", "type in the box under the list and press Enter.")));
-            s.Children.Add(Satir(Dil.T("Başka gün için", "For another day"), Dil.T("yazarken çıkan “Bugün” düğmesine bas.", "click the “Today” button that shows up as you type.")));
+            s.Children.Add(Satir(Dil.T("Başka gün, rutin", "Other days, routines"), Dil.T("yazarken altta çıkan düğmelerden seç.", "pick from the buttons that show up as you type.")));
             s.Children.Add(Satir(Dil.T("Not için", "For a note"), Dil.T("sonuna # koy: Ödevi bitir #Matematik", "end with a #: Finish homework #Math")));
             s.Children.Add(Satir(Dil.T("Bütün hafta için", "For the whole week"), Dil.T("takvimi aç, işleri günler arasında sürükle.", "open the calendar and drag tasks between days.")));
         }

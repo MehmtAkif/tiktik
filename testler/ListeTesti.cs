@@ -142,8 +142,7 @@ public static class ListeTesti
         w.EkleGun("Finish homework #Math", d);
         w.EkleGun("Drink water", d);
         w.EkleGun("Study networks", d);
-        w.EkleGun("Paper #Exam "+d.ToString("MMMM d", new System.Globalization.CultureInfo("en-US"))+" 14:15", d);
-        De("ingilizce anahtar kelimeler", w.SuBekliyor && w.CalismaGunu && w.GozlukVar);
+        De("ingilizce anahtar kelimeler", w.SuBekliyor && w.CalismaGunu);
         Cek(w, "panel-en");
         Console.WriteLine("menu en: "+Menu(w));
         w.Tasi(w.Gorevler[0].id, d, d);
@@ -191,7 +190,7 @@ public static class ListeTesti
         Bekle(0.3);
         De("kapaninca birakildi", G(w, "ayarlar") == null && G(w, "takvim") == null);
         // dil belirleme ve eslesme
-        De("Turkce kelimeler", Dil.SuIsi("4,5 litre SU İÇ") && Dil.CalismaIsi("Ağlar sınavına ÇALIŞ") && !Dil.SuIsi("suya git") && Dil.SinavNotu("Sınav 29 Aralık 14:15", new DateTime(2026, 12, 29)) && !Dil.SinavNotu("Sınav 2 Ocak", new DateTime(2027, 1, 20)) && !Dil.SinavNotu("Sınav 29 Aralık", new DateTime(2027, 1, 2)));
+        De("Turkce kelimeler", Dil.SuIsi("4,5 litre SU İÇ") && Dil.CalismaIsi("Ağlar sınavına ÇALIŞ") && !Dil.SuIsi("suya git"));
         Dil.Kur("en");
         De("araliklar", Dil.Aralik(new DateTime(2026, 12, 28), new DateTime(2027, 1, 3)) == "December 28 – January 3" && Dil.Aralik(new DateTime(2026, 12, 21), new DateTime(2026, 12, 27)) == "December 21 – 27");
         Dil.Kur("tr");

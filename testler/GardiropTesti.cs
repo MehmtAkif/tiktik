@@ -1,4 +1,4 @@
-// Gardırop ve gözlük.
+﻿// Gardırop ve gözlük.
 // G: özel alanı okur, S: yazar, C: özel işlevi çağırır, De: sonucu yazar.
 using System;
 using System.IO;
@@ -80,11 +80,6 @@ public static class GardiropTesti
     {
         return ((ContextMenu)C(w, "AyarMenusu")).Items.OfType<MenuItem>().Select(x => (string)x.Header).ToList();
     }
-    static void Tik(Widget w, string ad)
-    {
-        ((ContextMenu)C(w, "AyarMenusu")).Items.OfType<MenuItem>().First(x => (string)x.Header == ad).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        Bekle(0.3);
-    }
     static void Git()
     {
         RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
@@ -99,7 +94,7 @@ public static class GardiropTesti
         if(Directory.Exists(b)) Directory.Delete(b, true);
         Directory.CreateDirectory(b);
         string ay = System.IO.Path.Combine(b, "ayarlar.json");
-        File.WriteAllText(ay, "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"karakter\":\"kulakli\",\"dans\":false,\"hatirlat\":false,\"dolassin\":false}");
+        File.WriteAllText(ay, "{\"gozlukGunu\":\"2026-12-29\",\"gozlukTak\":true,\"dil\":\"tr\",\"gorunum\":\"koyu\",\"karakter\":\"kulakli\",\"dans\":false,\"hatirlat\":false,\"dolassin\":false}");
         File.WriteAllText(System.IO.Path.Combine(b, "gorevler.json"), "{\"gorevler\":[{\"metin\":\"Ders\",\"not\":\"Sınav 29 Aralık\"}]}");
         var w = new Widget(b);
         w.Goster();
@@ -107,18 +102,11 @@ public static class GardiropTesti
         var t = (Tiktik)G(w, "tiktik");
         var p = (Rectangle[])G(t, "parca");
         var kc = (Canvas)G(t, "kiyafet");
-        Func<bool> goz = () => p[11].Visibility == Visibility.Visible;
         Func<string> giy = () => ((Kiyafet)G(t, "giydigi")).Ad;
         string surpriz = Kiyafet.Sec(gun).Ad;
         De("eski ayar dosyasinda surpriz: "+giy(), giy() == surpriz);
-        De("sinav gunu gozluklu", goz());
-        Console.WriteLine("menu: "+string.Join(" | ", Menu(w)));
-        De("menude cikar", Menu(w).Contains("Gözlüğü çıkar"));
-        Tik(w, "Gözlüğü çıkar");
-        De("gozluk cikti", !goz() && Menu(w).Contains("Gözlük tak"));
-        Bekle(3);
-        De("cikik kalir", !goz());
-        De("kapanip acilinca cikik", !new Widget(b).GozlukVar || true && new Widget(b).Ayar.gozlukTak == false && new Widget(b).Ayar.gozlukGunu == "2026-12-29");
+        De("sinav gunu gozluk yok, menude satiri yok", p.Length == 11 && !Menu(w).Any(x => x.Contains("özlü")));
+        De("surpriz gozluk vermez", Enumerable.Range(0, 800).All(i => Kiyafet.Sec(new DateTime(2026, 12, 1).AddDays(i)).Ad != "Güneş gözlüğü"));
         C(w, "GardiropAc");
         Bekle(0.5);
         var gp = G(w, "gardirop");
@@ -126,13 +114,7 @@ public static class GardiropTesti
         Func<string, RadioButton> rb = s => Bul<RadioButton>((Visual)gw.Content).First(x => A.GetName(x) == s);
         Yaz((FrameworkElement)gw.Content, 2, "gardirop-koyu");
         De("15 secenek, surpriz secili", Bul<RadioButton>((Visual)gw.Content).Count() == 15 && rb("Sürpriz").IsChecked == true);
-        var an = Bul<CheckBox>((Visual)gw.Content).First();
-        De("anahtar kapali", an.IsChecked == false);
-        an.IsChecked = true;
-        Bekle(0.2);
-        De("anahtarla takar", goz());
-        Tik(w, "Gözlüğü çıkar");
-        De("menu pencereyi yeniler", Bul<CheckBox>((Visual)gw.Content).First().IsChecked == false && !goz());
+        De("gozluk anahtari yok", !Bul<CheckBox>((Visual)gw.Content).Any());
         foreach(var k in Kiyafet.Hepsi)
         {
             rb(k.Ad).IsChecked = true;
@@ -149,13 +131,6 @@ public static class GardiropTesti
         w.Ciz();
         Bekle(0.3);
         De("ertesi gun secim kalir", giy() == "Taç");
-        De("ertesi gun sinav yok, gozluk yok", !w.GozlukVar);
-        Tik(w, "Gözlük tak");
-        De("sinavsiz gun takilir", goz());
-        gun = gun.AddDays(1);
-        w.Ciz();
-        t.Giyin();
-        De("bir gun sonra kendi kuralina doner", !goz());
         gun = new DateTime(2026, 12, 31, 20, 0, 0);
         t.Giyin();
         De("yilbasinda secim kalir", giy() == "Taç");
@@ -168,7 +143,6 @@ public static class GardiropTesti
         De("surpriz her gun degisir", giy() == Kiyafet.Sec(gun).Ad);
         rb("Güneş gözlüğü").IsChecked = true;
         Bekle(0.1);
-        De("gunes gozlugunde gozluk satiri yok", !Menu(w).Any(x => x.StartsWith("Gözl")));
         double h = gw.ActualHeight;
         w.Ayar.dil = "en";
         w.Ayar.gorunum = "acik";
@@ -181,6 +155,6 @@ public static class GardiropTesti
         Bekle(0.2);
         De("kapanir", G(w, "gardirop") == null);
         File.WriteAllText(ay, "{\"kiyafet\":null,\"gozlukGunu\":null}");
-        De("bozuk ayar cokertmez", Kiyafet.Giyilen(new Widget(b).Ayar, gun) != null && !new Widget(b).GozlukVar);
+        De("bozuk ayar cokertmez", Kiyafet.Giyilen(new Widget(b).Ayar, gun) != null);
     }
 }

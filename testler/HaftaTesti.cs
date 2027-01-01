@@ -179,7 +179,7 @@ public static class HaftaTesti
         doldur("2027-02-01", new[]{ c(0,6), c(0,6), c(0,7), c(0,7), c(0,5), c(0,5), c(0,5) }); kur(gn("2027-02-07 21:00")); W(w, "DakikaBak");
         De("hic is bitmeyen haftada zarf da kart da yok", !t.ZarfVar && !Menu(w).Contains("Haftanın kartı")); W(w, "KartAc"); De("acilmaya calisilsa da acilmaz", Kart(w) == null);
         doldur("2027-10-04", new[]{ null, null, c(6,6), c(1,5), c(4,6), c(3,3), c(4,4) }); kur(gn("2027-10-10 21:00")); ay.kiyafet = "yok"; t.Giyin(); W(w, "KartAc"); De("ilk iki gunu olmayan hafta", KartYazi(w).Contains("çarşambaydı.|3 ağaç, 1 çiçek, 1 filiz.")); KartCek(w, "kart-3.png"); A<Window>(Kart(w), "pencere").Close();
-        doldur("2027-06-28", new[]{ c(5,5), c(3,5), c(6,6), c(1,5), c(4,6), c(8,8), c(4,4) }); kur(gn("2027-07-05 21:00")); Dil.Kur("en"); w.GozlukAyarla(true); W(w, "KartAc");
+        doldur("2027-06-28", new[]{ c(5,5), c(3,5), c(6,6), c(1,5), c(4,6), c(8,8), c(4,4) }); kur(gn("2027-07-05 21:00")); Dil.Kur("en"); W(w, "KartAc");
         De("Ingilizce: "+KartYazi(w), KartYazi(w).Contains("Last week|31 tasks done!|Your best day was Saturday.|4 trees, 2 flowers, 1 sprout.") && Menu(w).Contains("Weekly postcard")); KartCek(w, "kart-4.png"); A<Window>(Kart(w), "pencere").Close();
         Sayfa("zarf.png", 2);
     }

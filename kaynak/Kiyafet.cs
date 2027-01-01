@@ -115,7 +115,7 @@ public class Kiyafet
     {
         if (gun.Month == 12 && gun.Day == 31) return Bul("Noel şapkası");
         if (gun.Month == 1 && gun.Day == 1) return Bul("Parti şapkası");
-        var havuz = Hepsi.Where(k => gun.Month == 12 || k.Ad != "Noel şapkası").ToList();
+        var havuz = Hepsi.Where(k => k.Ad != "Güneş gözlüğü" && (gun.Month == 12 || k.Ad != "Noel şapkası")).ToList(); // gözlüğü yalnız seçen takar
         int d = (int)(gun.Date - new DateTime(2026, 1, 1)).TotalDays;
         int n = havuz.Count, tur = (int)Math.Floor(d / (double)n);
         var r = new Random(tur * 7919 + 17);   // her turda hepsi birer kez, sırası karışık

@@ -91,6 +91,120 @@
     </Setter>
   </Style>
 
+  <!-- Küçük seçenek düğmesi; Tag="secili" olunca turuncu dolar -->
+  <Style x:Key="Cip" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Soluk}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="Padding" Value="10,4,10,5"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Govde" Background="{DynamicResource Ustunde}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Yazi}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Govde" Property="BorderBrush" Value="{DynamicResource Vurgu}"/>
+            </Trigger>
+            <Trigger Property="Tag" Value="secili">
+              <Setter TargetName="Govde" Property="Background" Value="{DynamicResource Vurgu}"/>
+              <Setter TargetName="Govde" Property="BorderBrush" Value="{DynamicResource Vurgu}"/>
+              <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="Tag" Value="secili"/><Condition Property="IsKeyboardFocused" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Govde" Property="BorderBrush" Value="{DynamicResource Yazi}"/>
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="YuvarlakDugme" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Yazi}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FontSize" Value="19"/>
+    <Setter Property="Width" Value="34"/>
+    <Setter Property="Height" Value="34"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Govde" Background="{DynamicResource Ustunde}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="17">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-3,0,0"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Govde" Property="Background" Value="{DynamicResource Cizgi}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Govde" Property="BorderBrush" Value="{DynamicResource Vurgu}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Geniş düğmeler: turuncu asıl iş, çerçeveli ikincisi -->
+  <Style x:Key="CerceveDugme" TargetType="Button">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Kutu}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Yazi}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FontSize" Value="13.5"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Height" Value="38"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Govde" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" CornerRadius="9">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Govde" Property="Opacity" Value="0.86"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Govde" Property="BorderBrush" Value="{DynamicResource Yazi}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="TuruncuDugme" TargetType="Button" BasedOn="{StaticResource CerceveDugme}">
+    <Setter Property="Background" Value="{DynamicResource Vurgu}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Vurgu}"/>
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+
+  <Style x:Key="GunSec" TargetType="ToggleButton">
+    <Setter Property="Foreground" Value="{DynamicResource Soluk}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Width" Value="30"/>
+    <Setter Property="Height" Value="30"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="Govde" Background="{DynamicResource Zemin}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="1" CornerRadius="15">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Govde" Property="BorderBrush" Value="{DynamicResource Vurgu}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Govde" Property="Background" Value="{DynamicResource Vurgu}"/>
+              <Setter TargetName="Govde" Property="BorderBrush" Value="{DynamicResource Vurgu}"/>
+              <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Govde" Property="BorderBrush" Value="{DynamicResource Yazi}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style x:Key="AnaDugme" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource Zemin}"/>
     <Setter Property="Cursor" Value="Hand"/>

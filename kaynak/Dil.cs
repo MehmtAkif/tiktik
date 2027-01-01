@@ -21,6 +21,10 @@ public static class Dil
     public static string GunAdi(DateTime g) { return Kultur.TextInfo.ToTitleCase(g.ToString("dddd", Kultur)); }
     public static string TamGun(DateTime g) { return g.ToString(En ? "dddd, MMMM d" : "d MMMM dddd", Kultur); }
 
+    /// 1 = pazartesi ... 7 = pazar
+    public static string IkiHarf(int gun) { return (En ? "MoTuWeThFrSaSu" : "PtSaÇaPeCuCtPz").Substring(gun * 2 - 2, 2); }
+    public static string Kisa(int gun) { return Kultur.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)(gun % 7)); }
+
     /// "Her pazartesi", "Every Monday"
     public static string Her(DayOfWeek g)
     {
@@ -38,15 +42,7 @@ public static class Dil
     // ---------- yazılan işlerde aranan kelimeler: arayüz dilinden bağımsız, iki dilde de tanınır ----------
 
     static bool Var(CultureInfo k, string metin, string aranan) { return k.CompareInfo.IndexOf(metin, aranan, CompareOptions.IgnoreCase) >= 0; }
-    static bool Basi(CultureInfo k, string metin, string aranan) { return k.CompareInfo.IsPrefix(metin + " ", aranan + " ", CompareOptions.IgnoreCase); }
 
     public static bool SuIsi(string metin) { return Var(Tr, metin, "su iç") || Var(IngilizceK, metin, "drink water"); }
     public static bool CalismaIsi(string metin) { return Var(Tr, metin, "çalış") || Var(IngilizceK, metin, "study"); }
-
-    /// Not "Sınav 30 Aralık", "Exam December 30" ya da "Exam 30 December" diye mi başlıyor?
-    public static bool SinavNotu(string not, DateTime gun)
-    {
-        return not != null && (Basi(Tr, not, "Sınav " + gun.ToString("d MMMM", Tr))
-            || Basi(IngilizceK, not, "Exam " + gun.ToString("MMMM d", IngilizceK)) || Basi(IngilizceK, not, "Exam " + gun.ToString("d MMMM", IngilizceK)));
-    }
 }

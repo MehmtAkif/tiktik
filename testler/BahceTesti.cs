@@ -138,7 +138,7 @@ public static class BahceTesti
         var t0 = System.Diagnostics.Stopwatch.StartNew(); for(int i = 0; i<20; i++) BahceResmi.Ciz(b, new DateTime(2026, 5, 1), an); De("cizim hizli ("+t0.ElapsedMilliseconds/20+" ms)", t0.ElapsedMilliseconds/20 < 40);
         foreach(var z in new[]{ new[]{ 2027, 1, 5 }, new[]{ 2026, 4, 24 }, new[]{ 2026, 7, 11 }, new[]{ 2026, 10, 22 } })
         { an = new DateTime(z[0], z[1], z[2], 12, 0, 0); S(p, "ay", new DateTime(z[0], z[1], 1)); p.Ciz(); Cek(p, "ay-"+z[1]); }
-        an = new DateTime(2027, 1, 5, 12, 0, 0); w.Ayar.gorunum = "acik"; w.RenkleriKur(); Dil.Kur("en"); w.GozlukAyarla(true);
+        an = new DateTime(2027, 1, 5, 12, 0, 0); w.Ayar.gorunum = "acik"; w.RenkleriKur(); Dil.Kur("en");
         S(p, "ay", new DateTime(2026, 5, 1)); p.Ciz(); De("Ingilizce: "+ad()+", "+alt(), ad() == "May 2026 garden" && alt().Contains("trees")); Cek(p, "ay-en");
         ((Window)G(p, "pencere")).Close(); De("kapaninca durur", G(w, "bahcePenceresi") == null && !((DispatcherTimer)G(p, "su")).IsEnabled);
 

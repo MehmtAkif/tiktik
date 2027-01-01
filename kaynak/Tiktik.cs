@@ -109,18 +109,16 @@ public partial class Tiktik
         muzikBak.Tick += delegate { MuzikBak(); };
         yilbasi.Tick += delegate { YilbasiAdim(); };
         cekmeBak.Tick += delegate { CekmeBak(); };
-        odakSaat.Tick += delegate { OdakAdim(); };
+        odakSaat.Tick += delegate { OdakAdim(); widget.OdakDegisti(); };
     }
 
-    /// Gövdeyi çizer; dönen sıra: dört bacak, sol göz, sağ göz, sol kol, sağ kol, sol kulak, sağ kulak, gövde, gözlüğün üç parçası. Renk Giydir'de verilir.
+    /// Gövdeyi çizer; dönen sıra: dört bacak, sol göz, sağ göz, sol kol, sağ kol, sol kulak, sağ kulak, gövde. Renk Giydir'de verilir.
     static Rectangle[] GovdeKur(Canvas govde, Canvas kiyafet, Canvas esya)
     {
         var koyu = Firca("#262624");
-        var p = new Rectangle[14];
+        var p = new Rectangle[11];
         p[8] = Kutu(null, 2, -1, 2, 1); p[9] = Kutu(null, 12, -1, 2, 1); p[10] = Kutu(null, 2, 0, 12, 8);
-        p[11] = Kutu(null, 3, 1, 3, 4); p[12] = Kutu(null, 10, 1, 3, 4); p[13] = Kutu(null, 6, 2, 4, 1); // sınav gözlüğü: gözlerin altında ki bakınca kaybolmasınlar
-        for (int i = 8; i < 14; i++) govde.Children.Add(p[i]);
-        GozlukTak(p, false);
+        for (int i = 8; i < 11; i++) govde.Children.Add(p[i]);
         for (int i = 0; i < 4; i++) p[i] = Kutu(null, BacakX[i], 8, 1, 2);
         p[4] = Kutu(koyu, 4, 2, 1, 2); p[5] = Kutu(koyu, 11, 2, 1, 2);
         p[6] = Kutu(null, 0, 4, 2, 2); p[7] = Kutu(null, 14, 4, 2, 2);
@@ -136,7 +134,6 @@ public partial class Tiktik
     {
         var renk = Firca(Karakter.Renk(ayar));
         foreach (int i in new[] { 0, 1, 2, 3, 6, 7, 8, 9, 10 }) p[i].Fill = renk;
-        for (int i = 11; i < 14; i++) p[i].Fill = Firca(Karakter.Kulakli(ayar) ? "#F7F4EC" : "#A8A59B");
         int boy = Karakter.Kulakli(ayar) ? k.KulakBoyu : 0;
         for (int i = 8; i < 10; i++)
         {
@@ -144,11 +141,6 @@ public partial class Tiktik
             p[i].Height = boy; Canvas.SetTop(p[i], -boy);
         }
         k.Giydir(kiyafet, Karakter.Kulakli(ayar));
-    }
-
-    static void GozlukTak(Rectangle[] p, bool var)
-    {
-        for (int i = 11; i < 14; i++) p[i].Visibility = var ? Visibility.Visible : Visibility.Hidden;
     }
 
     /// Tanıtım için hareketsiz resim.
@@ -169,7 +161,6 @@ public partial class Tiktik
         Canvas c = new Canvas(), k = new Canvas();
         var p = GovdeKur(c, k, new Canvas());
         Giydir(p, k, widget.Ayar, giydigi);
-        GozlukTak(p, widget.GozlukVar && giydigi.Ad != "Güneş gözlüğü");
         poz = delegate(double gx, double gy, bool sevinc)
         {
             Canvas.SetLeft(p[4], 4 + gx); Canvas.SetLeft(p[5], 11 + gx);
@@ -293,7 +284,7 @@ public partial class Tiktik
         else if (kapaliAn >= 0) { kapaliAn = -1; Hizlan(Aralik(hal)); }
 
         double bos = BosSaniye();
-        if (bos > 300) { oturmaBasi = an; if (hal != Hal.Uyu && yerde && hal != Hal.Balon && odak != Asama.Calisma && an > haberBitis) { Basla(Hal.Uyu, 1e9); return; } }
+        if (bos > 300) { oturmaBasi = an; if (hal != Hal.Uyu && yerde && hal != Hal.Balon && !Calisiyor && an > haberBitis) { Basla(Hal.Uyu, 1e9); return; } }
         else if (hal == Hal.Uyu && sure > 1e8 && bos < 3) { Basla(Hal.Uyan, 2); return; }
 
         if (hal != Hal.Balon && !DestekVar()) { Dus(); return; }
@@ -790,7 +781,7 @@ public partial class Tiktik
 
     // ---------- çizim ----------
 
-    void Soyle(string s, double sn) { yazi.Text = s; balonYazi.Visibility = Visibility.Visible; yaziBitis = An() + sn; }
+    void Soyle(string s, double sn) { yazi.Text = s; yazi.FontSize = 12; balonYazi.Visibility = Visibility.Visible; yaziBitis = An() + sn; }
 
     void Poz()
     {
@@ -921,8 +912,6 @@ public partial class Tiktik
         Koy(solKol, skx, sky, 2, skh); Koy(sagKol, sax, say, 2, sah);
         Koy(solGoz, 4 + gozX, gozY, 1, gozH); Koy(sagGoz, 11 + gozX, gozY, 1, gozH);
         solGoz.Visibility = sagGoz.Visibility = gozGizle ? Visibility.Hidden : Visibility.Visible;
-        bool gozluk = widget.GozlukVar && hal != Hal.Sersem && hal != Hal.Uyan && hal != Hal.Sevil;
-        GozlukTak(parca, gozluk && giydigi != null && giydigi.Ad != "Güneş gözlüğü");
         if (e != esyaAdi) { esyaAdi = e; EsyaCiz(esya, e); }
         if (e == "masa") Oynat(sax - 12, 0); else if (e == "top") Oynat(0, topY); else if (e == "zarf") Oynat(0, say - 3);
 

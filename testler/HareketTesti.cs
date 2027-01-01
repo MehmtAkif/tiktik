@@ -138,11 +138,9 @@ public static class HareketTesti
         C("Soyle", "Su içtin mi?", 4.0);
         Poz(Hal.Su, 0.3, "balon yazi");
         ((UIElement)G("balonYazi")).Visibility = Visibility.Collapsed;
-        typeof(Widget).GetField("sinavGunu", F).SetValue(w, true);
         S("esyaAdi", "?");
-        Poz(Hal.Dur, 1, "sinav Dur");
-        Poz(Hal.Kitap, 1, "sinav Kitap");
-        typeof(Widget).GetField("sinavGunu", F).SetValue(w, false);
+        Poz(Hal.Dur, 1, "Dur yine");
+        Poz(Hal.Kitap, 1, "Kitap yine");
         S("yon", -1);
         Poz(Hal.Kurcala, 0.3, "sola Kurcala");
         S("yon", 1);

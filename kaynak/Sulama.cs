@@ -18,7 +18,7 @@ public partial class Tiktik
     /// İşe tik atılınca. Bitki büyüdüyse sevindikten sonra sular; odakta çalışırken ya da balondayken sulamaz.
     public void Kutla(bool hepsi, DateTime gun, int once, int sonra)
     {
-        bool buyudu = sonra > once && odak != Asama.Calisma && hal != Hal.Balon;
+        bool buyudu = sonra > once && !Calisiyor && hal != Hal.Balon;
         if (hal == Hal.Sula) // sulamayı bölme: yeni büyüme aynı sulamaya eklenir
         {
             Patlat(14, null);
@@ -41,7 +41,7 @@ public partial class Tiktik
     bool SulamayaGec()
     {
         if (!sulanacak || !yerde) return false;
-        if (An() - sulamaAn > 60 || odak == Asama.Calisma) { sulanacak = false; return false; }
+        if (An() - sulamaAn > 60 || Calisiyor) { sulanacak = false; return false; }
         if (ustunde.Tur == 2)
         {
             if (!widget.Dolassin) { sulanacak = false; return false; }

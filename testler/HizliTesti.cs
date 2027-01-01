@@ -197,7 +197,6 @@ public static class HizliTesti
         C(w, "HizliAc"); yaz("yarın çok uzun bir iş yazdım bakalım kutuya sığacak mı yoksa taşacak mı"); Bekle(0.4); Cek(hz(), "uzun"); C(hz(), "Ekle"); Bekle(0.9); Cek(hz(), "uzun eklendi"); hz().Kapat(false);
         foreach(var k in new[]{ "Noel şapkası", "Sihirbaz şapkası", "Tavşan kulakları", "Kovboy şapkası" })
         { w.Ayar.kiyafet = k; tk.Giyin(); C(w, "HizliAc"); Bekle(0.4); Cek(hz(), k); hz().Kapat(false); }
-        w.GozlukAyarla(true); C(w, "HizliAc"); Bekle(0.4); Cek(hz(), "gozluk"); hz().Kapat(false);
         Sayfa("hizli.png", 2);
         De("resimler", true);
     }
