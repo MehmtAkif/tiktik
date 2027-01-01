@@ -23,6 +23,7 @@ public abstract class Pencerecik
     {
         widget = w;
         pencere = (Window)Program.XamlOku("Ayarlar.xaml");
+        pencere.MaxHeight = SystemParameters.WorkArea.Height;
         icerik = (StackPanel)pencere.FindName("Icerik");
         ad = (TextBlock)pencere.FindName("Ad");
         kapat = (Button)pencere.FindName("Kapat");
@@ -103,12 +104,32 @@ public abstract class Pencerecik
             "windows", Dil.T("Windows ile aynı", "Same as Windows"), "tr", "Türkçe", "en", "English");
     }
 
+    /// Adının yazıldığı kutu. Yazdıkça geçer; boş bırakılırsa Tiktik olur.
+    protected FrameworkElement AdKutusu(string metin, Action sonra)
+    {
+        var k = new TextBox { Text = widget.Adi, MaxLength = Widget.AdBoyu };
+        k.SetResourceReference(FrameworkElement.StyleProperty, "SadeKutu");
+        AutomationProperties.SetName(k, metin);
+        var cerceve = new Border { Width = 170, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(11, 6, 11, 7), Child = k, Cursor = Cursors.IBeam, Background = Brushes.Transparent };
+        cerceve.SetResourceReference(Border.BorderBrushProperty, "Kutu");
+        cerceve.PreviewMouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { if (!k.IsKeyboardFocused) { e.Handled = true; k.Focus(); } };
+        k.GotKeyboardFocus += delegate { cerceve.SetResourceReference(Border.BorderBrushProperty, "Vurgu"); k.SelectAll(); };
+        k.LostKeyboardFocus += delegate { cerceve.SetResourceReference(Border.BorderBrushProperty, "Kutu"); k.Text = widget.Adi; };
+        k.TextChanged += delegate { if (k.Text == widget.Adi) return; widget.AdVer(k.Text); sonra(); };
+        var satir = new DockPanel { Margin = new Thickness(8, 5, 8, 5), LastChildFill = false };
+        var t = Widget.Yazi(metin, 13.5, "Yazi", new Thickness(0));
+        t.VerticalAlignment = VerticalAlignment.Center;
+        DockPanel.SetDock(cerceve, Dock.Right);
+        satir.Children.Add(cerceve); satir.Children.Add(t);
+        return satir;
+    }
+
     /// Yan yana renk yuvarlakları; seçilen renk hemen Tiktik'e geçer.
-    protected FrameworkElement TiktikRengi(Action sonra)
+    protected FrameworkElement TiktikRengi(string metin, Action sonra)
     {
         var a = widget.Ayar;
         var sira = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, -5, 0) };
-        string grup = Guid.NewGuid().ToString(), metin = Dil.T("Tiktik'in rengi", "Tiktik's color");
+        string grup = Guid.NewGuid().ToString();
         foreach (var r in Karakter.Renkler)
         {
             string anahtar = r[0], renkAdi = Dil.T(r[2], r[3]);
@@ -132,9 +153,9 @@ public abstract class Pencerecik
         return Anahtar(Dil.T("Bilgisayar açılınca başlasın", "Start when the computer starts"), null, Widget.AcilistaBaslar, widget.AcilisAyarla);
     }
 
-    protected CheckBox GezmeAnahtari()
+    protected CheckBox GezmeAnahtari(string metin)
     {
-        return Anahtar(Dil.T("Tiktik gezsin", "Let Tiktik wander"), Dil.T("Kapalıyken durduğu yerde kalır.", "When off, it stays where it is."),
+        return Anahtar(metin, Dil.T("Kapalıyken durduğu yerde kalır.", "When off, it stays where it is."),
             widget.Ayar.dolassin, delegate(bool a) { widget.Ayar.dolassin = a; widget.AyarKaydet(); });
     }
 
@@ -166,17 +187,19 @@ public class AyarPenceresi : Pencerecik
         icerik.Children.Add(Secenekler(Dil.T("Hızlı iş ekle", "Quick add"), a.kisayol, delegate(string d) { a.kisayol = d; widget.AyarKaydet(); widget.KisayolKur(); doluBak(); },
             "bosluk", Dil.T("Ctrl+Shift+Boşluk", "Ctrl+Shift+Space"), "t", "Alt+Shift+T", "yok", Dil.T("Kapalı", "Off")));
         icerik.Children.Add(dolu); doluBak();
-        icerik.Children.Add(Widget.Yazi("Tiktik", 12, "Soluk", new Thickness(8, 12, 8, 3)));
+        var adi = Widget.Yazi(widget.Adi, 12, "Soluk", new Thickness(8, 12, 8, 3));
+        icerik.Children.Add(adi);
+        icerik.Children.Add(AdKutusu(Dil.T("Adı", "Name"), delegate { adi.Text = widget.Adi; }));
         if (Karakter.EskiVar)
             icerik.Children.Add(Secenekler(Dil.T("Görünüş", "Look"), Karakter.Kulakli(a) ? "kulakli" : "eski", delegate(string d)
             {
                 a.karakter = d; widget.TiktikGorunusu();
                 renkSatiri.Visibility = d == "kulakli" ? Visibility.Visible : Visibility.Collapsed;
             }, "eski", Dil.T("Eski", "Classic"), "kulakli", Dil.T("Kulaklı", "With ears")));
-        renkSatiri = TiktikRengi(null);
+        renkSatiri = TiktikRengi(Dil.T("Rengi", "Color"), null);
         renkSatiri.Visibility = Karakter.Kulakli(a) ? Visibility.Visible : Visibility.Collapsed;
         icerik.Children.Add(renkSatiri);
-        icerik.Children.Add(GezmeAnahtari());
+        icerik.Children.Add(GezmeAnahtari(Dil.T("Gezsin", "Wander around")));
         icerik.Children.Add(DansAnahtari());
         icerik.Children.Add(Anahtar(Dil.T("Hatırlatma yapsın", "Give reminders"),
             Dil.T("Bir saat aralıksız oturunca esnemeyi, listende “su iç” varsa suyu.", "To stretch after an hour of sitting, and to drink water if “drink water” is on your list."),
@@ -302,11 +325,12 @@ public class Tanitim : Pencerecik
     {
         pencere.PreviewKeyDown += delegate(object s, KeyEventArgs e)
         {
-            if (e.Key == Key.Right && sayfa < SayfaSayisi - 1 && !(Keyboard.FocusedElement is RadioButton)) { e.Handled = true; Git(1); }
-            else if (e.Key == Key.Left && sayfa > 0 && !(Keyboard.FocusedElement is RadioButton)) { e.Handled = true; Git(-1); }
+            if (e.Key == Key.Right && sayfa < SayfaSayisi - 1 && !OklarOnun) { e.Handled = true; Git(1); }
+            else if (e.Key == Key.Left && sayfa > 0 && !OklarOnun) { e.Handled = true; Git(-1); }
         };
     }
 
+    static bool OklarOnun { get { return Keyboard.FocusedElement is RadioButton || Keyboard.FocusedElement is TextBox; } }
     void Git(int yon) { sayfa += yon; Ciz(); }
 
     protected override void Doldur()
@@ -314,13 +338,15 @@ public class Tanitim : Pencerecik
         var s = new StackPanel { Height = 172, Margin = new Thickness(8, 14, 8, 0) }; // boy sabit: sayfa değişince pencere oynamasın
         if (sayfa == 0)
         {
-            ad.Text = Dil.T("Merhaba, ben Tiktik", "Hi, I'm Tiktik");
+            Action selam = delegate { ad.Text = Dil.T("Merhaba, ben ", "Hi, I'm ") + widget.Adi; };
+            selam();
             Sahne("", 4, 0, null);
-            s.Children.Add(Metin(Dil.T("Masaüstünde yaşarım, yapılacaklarını da ben tutarım. Nasıl çalıştığımı kısaca göstereyim.",
-                "I live on your desktop and keep your to-do list. Let me show you how I work.")));
-            var d = DilSecenegi(); d.Margin = new Thickness(0, 14, 0, 0);
+            s.Children.Add(Metin(Dil.T("Masaüstünde yaşarım, yapılacaklarını da ben tutarım.", "I live on your desktop and keep your to-do list.")));
+            var n = AdKutusu(Dil.T("Adım ne olsun?", "What should my name be?"), selam); n.Margin = new Thickness(0, 12, 0, 0);
+            s.Children.Add(n);
+            var d = DilSecenegi(); d.Margin = new Thickness(0, 8, 0, 0);
             s.Children.Add(d);
-            if (Karakter.Kulakli(widget.Ayar)) { var r = TiktikRengi(delegate { sahne(); }); r.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(r); }
+            if (Karakter.Kulakli(widget.Ayar)) { var r = TiktikRengi(Dil.T("Rengim", "My color"), delegate { sahne(); }); r.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(r); }
         }
         else if (sayfa == 1)
         {
@@ -346,7 +372,7 @@ public class Tanitim : Pencerecik
             ad.Text = Dil.T("Son birkaç seçim", "A few last choices");
             Sahne("kulaklik", 6, 6, null);
             s.Margin = new Thickness(0, 14, 0, 0);
-            s.Children.Add(AcilisAnahtari()); s.Children.Add(GezmeAnahtari()); s.Children.Add(DansAnahtari());
+            s.Children.Add(AcilisAnahtari()); s.Children.Add(GezmeAnahtari(Dil.T("Masaüstünde gezeyim", "Let me wander"))); s.Children.Add(DansAnahtari());
         }
         icerik.Children.Add(s);
 

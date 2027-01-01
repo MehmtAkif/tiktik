@@ -22,6 +22,10 @@
               <TextBlock x:Name="Yayin" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Vurgu}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <Button x:Name="Haftam" Style="{DynamicResource SadeDugme}" Padding="6,5">
+                <Path Data="M1,2 H16 V12.5 H1 Z M11,4.5 H13.5 V7 H11 Z M3.5,6 H8 M3.5,9 H8" Width="17" Height="14"
+                      Stroke="{DynamicResource Vurgu}" StrokeThickness="1.2" StrokeLineJoin="Round" SnapsToDevicePixels="False"/>
+              </Button>
               <Button x:Name="Hafta" Style="{DynamicResource SadeDugme}" Padding="6,5">
                 <Path Data="M1.5,3 H12.5 V12.5 H1.5 Z M1.5,6 H12.5 M4.5,1 V4 M9.5,1 V4" Width="14" Height="14"
                       Stroke="{DynamicResource Soluk}" StrokeThickness="1.2" StrokeLineJoin="Round" SnapsToDevicePixels="False"/>

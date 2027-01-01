@@ -32,6 +32,8 @@ A new outfit every day, or pick one yourself: right-click Tiktik and open the Wa
 
 <img src="images/outfits.gif" width="200" alt="Tiktik in different outfits and colors">
 
+Tiktik is only the first name. The intro asks what you want to call your friend, and you can change it later in Settings.
+
 ## Reminders
 
 <img src="images/reminder.png" width="480" alt="Picking a time for a task, and Tiktik ringing a bell when it is due">
@@ -66,7 +68,9 @@ As your garden grows, Tiktik finds new outfits: a ladybug after 3 plants, then a
 
 <img src="images/postcard.png" width="420" alt="A postcard with the week's seven plants, the number of finished tasks and a Tiktik stamp">
 
-On Sunday at 8 pm Tiktik waits with an envelope. Click it to see your week: seven plants, how many tasks you finished, your best day and how long you focused. You can save the card as a picture; it shows only numbers, never the names of your tasks. Missed it? Open it later from the right-click menu.
+On Sunday at 8 pm Tiktik waits with an envelope. Click it to see your week: seven plants, how many tasks you finished, your best day and how long you focused. You can save the card as a picture; it shows only numbers, never the names of your tasks. Missed it? Last week's card stays in the right-click menu.
+
+You do not have to wait for Sunday: the small card button above your list opens "My week", with everything you have done so far.
 
 ## Light on your computer
 

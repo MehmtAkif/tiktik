@@ -210,7 +210,7 @@ public partial class Tiktik
     {
         var tut = (FrameworkElement)((Grid)pencere.Content).Children[0];
         tut.ToolTip = s;
-        AutomationProperties.SetName(tut, Dil.T("Tiktik: paneli aç ya da küçült", "Tiktik: open or close the list"));
+        AutomationProperties.SetName(tut, widget.Adi + Dil.T(": paneli aç ya da küçült", ": open or close the list"));
     }
     public Point Yeri { get { return new Point(x, y - 15); } }
     public void KatmanYenile() { Widget.KatmaniUygula(hwnd, ustte || widget.HepUstte); }

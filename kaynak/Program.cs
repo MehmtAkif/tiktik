@@ -57,6 +57,7 @@ public class Ayar
     public bool hatirlat { get; set; }       // su ve esneme hatırlatsın mı
     public string karakter { get; set; }     // "kulakli" ya da "eski" (Karakter.cs)
     public string tiktikRengi { get; set; }  // Karakter.Renkler'deki anahtar
+    public string ad { get; set; }           // kullanıcının verdiği ad; boşsa Tiktik
     public string kiyafet { get; set; }      // "" her gün değişir, "yok" çıplak, yoksa Kiyafet.Ad
     public int odakDk { get; set; }          // odak sayacı, dakika
     public int molaDk { get; set; }
@@ -65,7 +66,7 @@ public class Ayar
     public int kostumBitki { get; set; }     // haberi verilen son kostümün bitki sayısı (Kostum.cs)
     public string sonKart { get; set; }      // görülen son hafta kartının pazartesisi
     public string kisayol { get; set; }      // hızlı iş ekleme: "bosluk" (Ctrl+Shift+Boşluk), "t" (Alt+Shift+T) ya da "yok"
-    public Ayar() { kisayol = "bosluk"; gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; kiyafet = ""; odakDk = 25; molaDk = 5; uzunMolaDk = 15; odakSes = true; }
+    public Ayar() { kisayol = "bosluk"; gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; ad = kiyafet = ""; odakDk = 25; molaDk = 5; uzunMolaDk = 15; odakSes = true; }
 }
 
 public static class Program
@@ -436,6 +437,7 @@ public partial class Widget
         ((Button)pencere.FindName("Kucult")).Click += delegate { AcKapa(false, true); };
         panel.SizeChanged += delegate { PanelMerkezi(); if (tiktik != null) tiktik.PanelDegisti(); };
         ((Button)pencere.FindName("Hafta")).Click += delegate { TakvimAc(); };
+        ((Button)pencere.FindName("Haftam")).Click += delegate { HaftamAc(); };
         menu.Click += delegate { Ac(AyarMenusu(), menu); };
         zamanlar.IsKeyboardFocusWithinChanged += delegate { Sonra(YeniGuncelle); };
         yeni.TextChanged += delegate { YeniGuncelle(); };
@@ -502,6 +504,7 @@ public partial class Widget
         ZamanlariKur();
         AutomationProperties.SetName((Button)pencere.FindName("Menu"), Dil.T("Menü", "Menu"));
         IpucuVer((Button)pencere.FindName("Hafta"), Dil.T("Haftalık takvim", "Weekly calendar"));
+        IpucuVer((Button)pencere.FindName("Haftam"), Dil.T("Haftam", "My week"));
         IpucuVer((Button)pencere.FindName("Kucult"), Dil.T("Küçült", "Minimize"));
     }
 
@@ -543,7 +546,7 @@ public partial class Widget
         AyarKaydet();
         Yukle();
         if (gorevler.Count > 0) return;
-        foreach (var s in new[] { Dil.T("Bana tik at", "Tick me off"), Dil.T("Tiktik'i tutup fırlat", "Grab Tiktik and throw it"), Dil.T("İlk işini yaz", "Write your first task") })
+        foreach (var s in new[] { Dil.T("Bana tik at", "Tick me off"), Dil.T(Adi + " ile oyna: tut ve fırlat", "Grab " + Adi + " and throw it"), Dil.T("İlk işini yaz", "Write your first task") })
             gorevler.Add(new Gorev { id = YeniId(), metin = s, tekrar = "yok", tarih = Anahtar(Bugun()), bitenler = new List<string>() });
         Kaydet();
         Tazele(false);
@@ -621,9 +624,23 @@ public partial class Widget
 
     internal void KartAc()
     {
-        if (haftaKarti == null && KartVar) haftaKarti = new HaftaKarti(this, bahce, HaftaKarti.Hafta(Tiktik.Simdi()), delegate { haftaKarti = null; BellegiBirak(); });
+        if (KartVar) KartGoster(HaftaKarti.Hafta(Tiktik.Simdi()));
         KartGoruldu();
-        if (haftaKarti != null) haftaKarti.Goster();
+    }
+
+    /// İçinde olunan haftanın kartı, her an açılır. Pazar akşamı zarftaki kart da budur.
+    void HaftamAc()
+    {
+        KartGoster(BuHafta);
+        if (BuHafta == HaftaKarti.Hafta(Tiktik.Simdi())) KartGoruldu();
+    }
+
+    static DateTime BuHafta { get { return Bugun().AddDays(1 - HaftaGunu(Bugun())); } }
+
+    void KartGoster(DateTime pazartesi)
+    {
+        if (haftaKarti == null) haftaKarti = new HaftaKarti(this, bahce, delegate { haftaKarti = null; BellegiBirak(); });
+        haftaKarti.Goster(pazartesi);
     }
 
     internal void KartGoruldu()
@@ -656,9 +673,33 @@ public partial class Widget
         if (haftaKarti != null) haftaKarti.Ciz();
         sonKalan = Kalan();
         if (takvim != null) takvim.Tazele();
-        if (tiktik != null) tiktik.Ipucu("Tiktik: " + (sonKalan > 0 ? sonKalan + Dil.T(" iş kaldı", sonKalan == 1 ? " task left" : " tasks left") : Dil.T("bugünlük bir şey kalmadı", "nothing left for today")));
+        IpucuYaz();
         ZilBak();
         KostumBak();
+    }
+
+    internal string Adi { get { return AdTemizle(ayar.ad) ?? "Tiktik"; } }
+    internal const int AdBoyu = 12; // kartpostalın puluna sığsın
+
+    /// Boş ad null olur.
+    static string AdTemizle(string s)
+    {
+        s = new string((s ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim();
+        if (s.Length > AdBoyu) s = s.Substring(0, char.IsHighSurrogate(s[AdBoyu - 1]) ? AdBoyu - 1 : AdBoyu).Trim();
+        return s == "" ? null : s;
+    }
+
+    internal void AdVer(string s)
+    {
+        ayar.ad = AdTemizle(s) ?? "";
+        AyarKaydet();
+        IpucuYaz();
+        if (haftaKarti != null) haftaKarti.Ciz();
+    }
+
+    void IpucuYaz()
+    {
+        if (tiktik != null) tiktik.Ipucu(Adi + ": " + (sonKalan > 0 ? sonKalan + Dil.T(" iş kaldı", sonKalan == 1 ? " task left" : " tasks left") : Dil.T("bugünlük bir şey kalmadı", "nothing left for today")));
     }
 
     internal static TextBlock Yazi(string metin, double boy, string renk, Thickness bosluk)
@@ -968,8 +1009,9 @@ public partial class Widget
             m.Items.Add(new Separator());
         }
         m.Items.Add(Oge(Dil.T("Haftalık takvim", "Weekly calendar"), TakvimAc));
+        m.Items.Add(Oge(Dil.T("Haftam", "My week"), HaftamAc));
+        if (KartVar && HaftaKarti.Hafta(Tiktik.Simdi()) != BuHafta) m.Items.Add(Oge(Dil.T("Geçen haftam", "Last week"), KartAc));
         m.Items.Add(Oge(Dil.T("Bahçe", "Garden"), BahceAc));
-        if (KartVar) m.Items.Add(Oge(Dil.T("Haftanın kartı", "Weekly postcard"), KartAc));
         m.Items.Add(Oge(Dil.T("Gardırop", "Wardrobe"), GardiropAc));
         m.Items.Add(Oge(Dil.T("Ayarlar", "Settings"), AyarlarAc));
         m.Items.Add(new Separator());

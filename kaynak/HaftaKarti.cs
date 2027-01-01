@@ -1,4 +1,4 @@
-// Haftanın kartpostalı: pazar 20:00'de Tiktik zarfla bekler, tıklanınca kart açılır. Sonra menüden de açılır.
+// Haftanın kartpostalı: pazar 20:00'de Tiktik zarfla bekler, tıklanınca kart açılır. İçinde olunan haftanınki ("Haftam") listeden ve menüden her an açılır.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,7 +20,7 @@ public class HaftaKarti
 
     readonly Widget widget;
     readonly Bahce bahce;
-    readonly DateTime pazartesi;
+    DateTime pazartesi;
     readonly Window pencere;
     readonly Canvas kart = new Canvas { Width = En, Height = Boy, ClipToBounds = true }, ustu = new Canvas { Width = En, Height = Boy }; // düğmeler ayrı: kaydedilen resme girmez
     Button kaydet;
@@ -37,9 +37,9 @@ public class HaftaKarti
     /// Hiç iş bitmeyen haftanın kartı gelmez.
     internal static bool Var(Bahce b, DateTime pazartesi) { return Gunler(b, pazartesi).Any(g => g != null && g.Biten > 0); }
 
-    public HaftaKarti(Widget w, Bahce b, DateTime hafta, Action kapandi)
+    public HaftaKarti(Widget w, Bahce b, Action kapandi)
     {
-        widget = w; bahce = b; pazartesi = hafta;
+        widget = w; bahce = b;
         var kagit = new Border { Background = Firca("#F6F0E1"), Effect = new DropShadowEffect { BlurRadius = 18, ShadowDepth = 3, Direction = 270, Opacity = 0.25 } };
         var kok = new Grid { Margin = new Thickness(Kenar) };
         kok.Children.Add(kagit); kok.Children.Add(kart); kok.Children.Add(ustu);
@@ -51,9 +51,10 @@ public class HaftaKarti
         pencere.Closed += delegate { kapandi(); };
     }
 
-    public void Goster()
+    public void Goster(DateTime hafta)
     {
-        if (!pencere.IsVisible) { Ciz(); pencere.Show(); }
+        pazartesi = hafta; Ciz();
+        if (!pencere.IsVisible) pencere.Show();
         pencere.Activate();
     }
 
@@ -86,8 +87,10 @@ public class HaftaKarti
         }
 
         int top = g.Sum(k => k == null ? 0 : k.Biten);
-        string s1, s2; Satirlar(g, out s1, out s2);
+        bool suruyor = pazartesi > Hafta(global::Tiktik.Simdi());
+        string s1, s2; Satirlar(g, suruyor, out s1, out s2);
         string bas = bugun <= pazar ? Dil.T("Bu hafta", "This week") : Dil.T("Geçen hafta", "Last week"), ana = Dil.T(top + " iş bitirdin!", top + (top == 1 ? " task done!" : " tasks done!"));
+        if (top == 0) ana = Dil.T("Henüz biten iş yok.", "Nothing done yet.");
         Yaz(bas, El, 15, soluk, 24, 222, -1, false);
         Yaz(ana, El, 24, murekkep, 24, 255, -1, false);
         Yaz(s1, El, 13, murekkep, 24, 297, -1, false);
@@ -96,7 +99,7 @@ public class HaftaKarti
         string s3 = odak == 0 ? "" : OdakPenceresi.Uzun(odak) + Dil.T(" odaklandın.", " of focus.");
         if (s3 != "") Yaz(s3, El, 13, murekkep, 24, 351, -1, false);
         AutomationProperties.SetName(pencere, (bas + ": " + ana + " " + s1 + " " + s2 + " " + s3).Trim());
-        Pul(pazar);
+        Pul(bugun <= pazar ? bugun : pazar);
 
         var x_ = Dugme("✕", Dil.T("Kapat", "Close"), 12, "#8B8371", pencere.Close);
         x_.Width = 26; x_.Height = 22; Koy(ustu, x_, En - 27, 6);
@@ -105,21 +108,24 @@ public class HaftaKarti
     }
 
     /// Az işli haftada azarlamaz, geçen haftayla da kıyaslamaz.
-    internal static void Satirlar(List<Bahce.Gun> g, out string s1, out string s2)
+    internal static void Satirlar(List<Bahce.Gun> g, bool suruyor, out string s1, out string s2)
     {
+        if (!g.Any(k => k != null && k.Asama > 0)) { s1 = Dil.T("Bir iş bitince ilk filiz çıkar.", "Finish one to grow a sprout."); s2 = ""; return; }
         string[] tr = { "", " filiz", " çiçek", " ağaç" }, en = { "", " sprout", " flower", " tree" };
         string bitki = string.Join(", ", new[] { 3, 2, 1 }.Select(a => new { a, n = g.Count(k => k != null && k.Asama == a) }).Where(z => z.n > 0).Select(z => z.n + Dil.T(tr[z.a], en[z.a] + (z.n == 1 ? "" : "s"))));
         if (!g.Any(k => k != null && k.Asama > 1))
         {
-            s1 = Dil.T(bitki + " büyüdü.", bitki + " came up."); s2 = Dil.T("Yeni hafta, yeni toprak.", "New week, fresh soil.");
+            s1 = Dil.T(bitki + " büyüdü.", bitki + " came up."); s2 = suruyor ? Dil.T("Hafta daha bitmedi.", "The week is not over yet.") : Dil.T("Yeni hafta, yeni toprak.", "New week, fresh soil.");
             return;
         }
         int iyi = Enumerable.Range(0, 7).Where(i => g[i] != null).OrderByDescending(i => g[i].Biten).ThenByDescending(i => g[i].Asama).First();
-        s1 = Dil.T("En iyi günün " + EnIyi[iyi] + ".", "Your best day was " + Dil.Kultur.DateTimeFormat.GetDayName((DayOfWeek)((iyi + 1) % 7)) + ".");
+        string gun = Dil.Kultur.DateTimeFormat.GetDayName((DayOfWeek)((iyi + 1) % 7));
+        s1 = suruyor ? Dil.T("Şimdilik en iyi günün " + gun.ToLower(Dil.Kultur) + ".", "Best day so far: " + gun + ".") : Dil.T("En iyi günün " + EnIyi[iyi] + ".", "Your best day was " + gun + ".");
         s2 = bitki + ".";
     }
 
-    void Pul(DateTime pazar)
+    /// Pulda verilen ad, damgada kartın günü.
+    void Pul(DateTime gun)
     {
         const double x = En - 104, y = 202, w = 80, h = 92;
         Koy(kart, new Rectangle { Width = w, Height = h, Fill = Brushes.White }, x, y);
@@ -129,11 +135,14 @@ public class HaftaKarti
         var ic = new Canvas { Width = 64, Height = 62, ClipToBounds = true, Background = Firca("#F3D9A4") };
         Tiktik(ic, 32, 52, false);
         Koy(kart, ic, x + 8, y + 8);
-        Yaz("TİKTİK", Duz, 10, "#8A6FB0", x + w / 2, y + 80, 0, true);
-        double cx_ = x - 6, cy_ = y + 70; // damga: pazar gününün tarihi
+        var adYazi = new Viewbox { MaxWidth = w - 12, Height = 14, StretchDirection = StretchDirection.DownOnly, Child = new TextBlock { Text = Dil.Kultur.TextInfo.ToUpper(widget.Adi), FontFamily = Duz, FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = Firca("#8A6FB0") } };
+        adYazi.Measure(new Size(w - 12, 14));
+        double adSol = Math.Round(x + (w - adYazi.DesiredSize.Width) / 2);
+        Koy(kart, adYazi, adSol, Math.Round(y + 80 - adYazi.DesiredSize.Height / 2));
+        double cx_ = Math.Min(x - 6, adSol - 22), cy_ = y + 70;
         foreach (int r in new[] { 32, 24 }) Koy(kart, new Ellipse { Width = 2 * r, Height = 2 * r, Stroke = Firca("#7C8AA8"), StrokeThickness = 2 }, cx_ - r, cy_ - r);
-        Yaz(pazar.Day.ToString(), Duz, 17, "#7C8AA8", cx_, cy_ - 6, 0, true);
-        Yaz(Dil.Kultur.TextInfo.ToUpper(pazar.ToString(pazar.ToString("MMMM", Dil.Kultur).Length > 6 ? "MMM" : "MMMM", Dil.Kultur)), Duz, 9, "#7C8AA8", cx_, cy_ + 10, 0, true);
+        Yaz(gun.Day.ToString(), Duz, 17, "#7C8AA8", cx_, cy_ - 6, 0, true);
+        Yaz(Dil.Kultur.TextInfo.ToUpper(gun.ToString(gun.ToString("MMMM", Dil.Kultur).Length > 6 ? "MMM" : "MMMM", Dil.Kultur)), Duz, 9, "#7C8AA8", cx_, cy_ + 10, 0, true);
     }
 
     /// Ayaklarının ortası (x, y) olacak şekilde o günkü kıyafetiyle Tiktik.
