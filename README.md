@@ -2,7 +2,7 @@
 
 A tiny pixel friend that lives on your Windows desktop and keeps your to-do list.
 
-![Ticking off three tasks while Tiktik celebrates](images/tasks.gif)
+![Adding a task with a time, then ticking off three tasks while Tiktik waters a tree into bloom](images/tasks.gif)
 
 Click Tiktik and your list opens. Tick everything off and the list folds back into Tiktik.
 
