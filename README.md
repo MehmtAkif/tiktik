@@ -10,7 +10,8 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 
 - Type a task, press Enter. Buttons under the box set it for today, tomorrow or a later day.
 - Add routines with "+ Add a routine": every day, or only on the weekdays you pick. Any task can become a routine from its menu.
-- Press Ctrl+Shift+Space in any app to add a task without leaving it. Write the day in the task and it is understood: `tomorrow buy milk`, `gym every monday`. The shortcut is released while a full-screen game or video is open, and can be changed in Settings.
+- Press Ctrl+Shift+Space in any app to add a task without leaving it. Write the day in the task and it is understood: `tomorrow buy milk`, `gym every monday`. Times work too: `call mom 18:00`. The shortcut is released while a full-screen game or video is open, and can be changed in Settings.
+- Give a task or a routine a time with "Add a time", or just type it: `study 18:00`. Tiktik tells you when it is due.
 - Add a note after a `#`: `Finish homework #Math`
 - Unfinished tasks move on to the next day and show how long they have been waiting.
 - Drag tasks between days in the weekly calendar.
@@ -30,6 +31,12 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 A new outfit every day, or pick one yourself: right-click Tiktik and open the Wardrobe. There are 13 outfits and eight colors:
 
 <img src="images/outfits.gif" width="200" alt="Tiktik in different outfits and colors">
+
+## Reminders
+
+<img src="images/reminder.png" width="480" alt="Picking a time for a task, and Tiktik ringing a bell when it is due">
+
+When a task is due, Tiktik rings a bell until you answer. Press OK, or "In 10 min" to hear it again. It stays quiet while a full-screen game or video is open and tells you afterwards. If the computer was off, it tells you once when you are back that day. Finish the task early and it does not ring at all.
 
 ## Focus together
 

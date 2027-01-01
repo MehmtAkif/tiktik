@@ -98,7 +98,7 @@ public partial class Tiktik
         if (haberBitis > 0 && an > haberBitis)
         {
             haberBitis = 0;
-            if (hal != Hal.Tutulu && hal != Hal.Havada && !yilbasi.IsEnabled) UstteYap(false);
+            if (hal != Hal.Tutulu && hal != Hal.Havada && !yilbasi.IsEnabled && zilBas == null) UstteYap(false);
         }
         if (odak == Asama.Yok) { if (haberBitis <= 0) odakSaat.Stop(); return; }
         if (OdakDurdu) return;
@@ -138,7 +138,7 @@ public partial class Tiktik
         if (yaziBitis > 0 || hal == Hal.Tutulu) return true;
         yazi.Text = (OdakDurdu ? Dil.T("Ara ", "Paused ") : "") + OdakPenceresi.SureYazisi(OdakKalan);
         yazi.FontSize = 16;
-        balonYazi.Visibility = Visibility.Visible;
+        balonYazi.Visibility = Caliyor ? Visibility.Collapsed : Visibility.Visible;
         return true;
     }
 

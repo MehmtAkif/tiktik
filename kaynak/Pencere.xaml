@@ -46,6 +46,7 @@
                          Padding="0,3"/>
               </Grid>
             </DockPanel>
+            <ContentControl x:Name="SaatYeri" Focusable="False"/>
             <WrapPanel x:Name="Zamanlar" Margin="0,-4,0,8" Visibility="Collapsed"/>
             </StackPanel>
           </Border>

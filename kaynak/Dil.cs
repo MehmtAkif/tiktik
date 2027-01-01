@@ -19,6 +19,7 @@ public static class Dil
 
     public static string GunAy(DateTime g) { return g.ToString(En ? "MMMM d" : "d MMMM", Kultur); }
     public static string GunAdi(DateTime g) { return Kultur.TextInfo.ToTitleCase(g.ToString("dddd", Kultur)); }
+    public static string Gecti(string saat) { return T(saat + " geçti", saat + " passed"); }
     public static string TamGun(DateTime g) { return g.ToString(En ? "dddd, MMMM d" : "d MMMM dddd", Kultur); }
 
     /// 1 = pazartesi ... 7 = pazar

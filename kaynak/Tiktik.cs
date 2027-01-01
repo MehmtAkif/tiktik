@@ -15,7 +15,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
-public enum Hal { Dur, Yuru, Kurcala, Kartopu, Otur, Su, Kitap, Esne, Uyu, Uyan, ElSalla, Kutla, Balon, Havada, Tutulu, Sersem, Dans, Sevil, Odak, Cay, Top, Sula, Zarf }
+public enum Hal { Dur, Yuru, Kurcala, Kartopu, Otur, Su, Kitap, Esne, Uyu, Uyan, ElSalla, Kutla, Balon, Havada, Tutulu, Sersem, Dans, Sevil, Odak, Cay, Top, Sula, Zarf, Hatirlat }
 
 public partial class Tiktik
 {
@@ -110,6 +110,7 @@ public partial class Tiktik
         yilbasi.Tick += delegate { YilbasiAdim(); };
         cekmeBak.Tick += delegate { CekmeBak(); };
         odakSaat.Tick += delegate { OdakAdim(); widget.OdakDegisti(); };
+        zilNobet.Tick += delegate { ZilNobet(); };
     }
 
     /// Gövdeyi çizer; dönen sıra: dört bacak, sol göz, sağ göz, sol kol, sağ kol, sol kulak, sağ kulak, gövde. Renk Giydir'de verilir.
@@ -171,7 +172,7 @@ public partial class Tiktik
     }
 
     /// Kutunun üstündeyken masaüstünde ikinci bir Tiktik görünmesin.
-    internal void Sakla(bool sakla) { ((UIElement)pencere.Content).Visibility = sakla && hal != Hal.Tutulu ? Visibility.Hidden : Visibility.Visible; }
+    internal void Sakla(bool sakla) { if (sakla) ZilBalonKapat(); ((UIElement)pencere.Content).Visibility = sakla && hal != Hal.Tutulu ? Visibility.Hidden : Visibility.Visible; }
 
     // ---------- dışarıdan çağrılanlar ----------
 
@@ -191,7 +192,7 @@ public partial class Tiktik
         YilbasiBak();
     }
 
-    public void Kapat() { bitti = true; Hizlan(0); cekmeBak.Stop(); odakSaat.Stop(); tekTik.Stop(); muzikBak.Stop(); yilbasi.Stop(); Ses.Birak(); if (fisek != null) fisek.Kapat(); if (kartopu != null) kartopu.Kapat(); pencere.Close(); }
+    public void Kapat() { bitti = true; zilNobet.Stop(); ZilBalonKapat(); Hizlan(0); cekmeBak.Stop(); odakSaat.Stop(); tekTik.Stop(); muzikBak.Stop(); yilbasi.Stop(); Ses.Birak(); if (fisek != null) fisek.Kapat(); if (kartopu != null) kartopu.Kapat(); pencere.Close(); }
     public void Giyin() { partide = PartiZamani(Simdi()); giydigi = Kiyafet.Giyilen(widget.Ayar, partide ? new DateTime(2027, 1, 1) : Widget.Bugun()); Giydir(parca, kiyafet, widget.Ayar, giydigi); Poz(); }
     public void Ipucu(string s)
     {
@@ -248,7 +249,7 @@ public partial class Tiktik
 
     void Basla(Hal h, double s)
     {
-        if (h == Hal.Dur && (OdagaGec() || SulamayaGec() || ZarfaGec())) return; // odaktayken her işten sonra masasına döner
+        if (h == Hal.Dur && (ZileGec() || OdagaGec() || SulamayaGec() || ZarfaGec())) return; // odaktayken her işten sonra masasına döner
         hal = h; sure = s; gecen = 0; kare = -1;
         if (h != Hal.Havada && h != Hal.Tutulu) { aci = acisal = 0; }
         Poz(); Tasi();
@@ -284,7 +285,7 @@ public partial class Tiktik
         else if (kapaliAn >= 0) { kapaliAn = -1; Hizlan(Aralik(hal)); }
 
         double bos = BosSaniye();
-        if (bos > 300) { oturmaBasi = an; if (hal != Hal.Uyu && yerde && hal != Hal.Balon && !Calisiyor && an > haberBitis) { Basla(Hal.Uyu, 1e9); return; } }
+        if (bos > 300) { oturmaBasi = an; if (hal != Hal.Uyu && yerde && hal != Hal.Balon && !Calisiyor && zilBas == null && an > haberBitis) { Basla(Hal.Uyu, 1e9); return; } }
         else if (hal == Hal.Uyu && sure > 1e8 && bos < 3) { Basla(Hal.Uyan, 2); return; }
 
         if (hal != Hal.Balon && !DestekVar()) { Dus(); return; }
@@ -320,7 +321,7 @@ public partial class Tiktik
     {
         double an = An();
         int s = DateTime.Now.Hour;
-        if (OdagaGec() || ZarfaGec()) return;
+        if (ZileGec() || OdagaGec() || ZarfaGec()) return;
         if (!widget.Dolassin) { Basla(Hal.Dur, 6); return; }
 
         // Bir saatten uzun aralıksız oturunca
@@ -781,7 +782,7 @@ public partial class Tiktik
 
     // ---------- çizim ----------
 
-    void Soyle(string s, double sn) { yazi.Text = s; yazi.FontSize = 12; balonYazi.Visibility = Visibility.Visible; yaziBitis = An() + sn; }
+    void Soyle(string s, double sn) { yazi.Text = s; yazi.FontSize = 12; balonYazi.Visibility = Caliyor ? Visibility.Collapsed : Visibility.Visible; yaziBitis = An() + sn; }
 
     void Poz()
     {
@@ -888,6 +889,7 @@ public partial class Tiktik
                 Smg zf = Fare(); gozX = (zf.x / olcek - x) * yon < -40 ? -1 : 1;
                 if (t % 5 > 4.7) { gozH = 0.5; gozY = 3; }
                 break;
+            case Hal.Hatirlat: ZilPoz(t, ref e, ref say, ref kaydir, ref gozX); break;
             case Hal.Balon:
                 e = "balon"; sax = 9; say = -2; sah = 3; skx = 5; sky = -2; skh = 3; gozX = 1;
                 break;
@@ -909,6 +911,7 @@ public partial class Tiktik
 
         if (hal != Hal.Sula) BitkiGizle();
         if (hal != Hal.Zarf) ZarfYazisiKalk();
+        if (hal != Hal.Hatirlat && zilBalonu != null) ZildenCik();
         Koy(solKol, skx, sky, 2, skh); Koy(sagKol, sax, say, 2, sah);
         Koy(solGoz, 4 + gozX, gozY, 1, gozH); Koy(sagGoz, 11 + gozX, gozY, 1, gozH);
         solGoz.Visibility = sagGoz.Visibility = gozGizle ? Visibility.Hidden : Visibility.Visible;
@@ -951,6 +954,8 @@ public partial class Tiktik
             case "sula1": Kiyafet.Ekle(esya, 15, 1, ".....M.", "MMMMM..", "MMMM...", ".MMM..."); Kiyafet.Ekle(esya, 21, 1, "....", ".C..", "..C.", "....", "...C"); break;
             case "sula2": Kiyafet.Ekle(esya, 15, 1, ".....M.", "MMMMM..", "MMMM...", ".MMM..."); Kiyafet.Ekle(esya, 21, 1, "C...", "..C.", "....", "...C"); break;
             case "zarf": OynakParca(esya, 14, 0, "BBBBBBBBB", "BTBBBBBTB", "BBTBBBTBB", "BBBTKTBBB", "BBBBKBBBB", "BBBBBBBBB"); break;
+            case "zil1": Kiyafet.Ekle(esya, 15, -4, "..Y..", ".YYY.", ".YYY.", "YYYYY", "..N.."); Kiyafet.Ekle(esya, 13, -6, "T..", "..T"); break;
+            case "zil2": Kiyafet.Ekle(esya, 16, -4, "..Y..", ".YYY.", ".YYY.", "YYYYY", "..N.."); Kiyafet.Ekle(esya, 21, -4, "T..", "..T", "T.."); break;
             case "z1": Kiyafet.Ekle(esya, 15, -4, "BBB", ".B.", "BBB"); break;
             case "z2": Kiyafet.Ekle(esya, 15, -3, "BBB", ".B.", "BBB"); Kiyafet.Ekle(esya, 18, -9, "BBBB", "..B.", ".B..", "BBBB"); break;
             case "sersem": Kiyafet.Ekle(esya, 3, 1, "S.S..S.S", ".S....S.", "S.S..S.S"); break;

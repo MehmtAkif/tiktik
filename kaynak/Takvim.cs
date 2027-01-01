@@ -128,7 +128,7 @@ public class Takvim
 
     void AltYazi()
     {
-        var h = widget.Gorevler.Where(g => g.tekrar == "hergun").Select(g => g.metin).ToList();
+        var h = widget.Gorevler.Where(g => g.tekrar == "hergun").OrderBy(g => g.saat ?? "99").Select(g => g.saat == null ? g.metin : g.metin + " " + g.saat).ToList();
         h.AddRange(yayinlar.Where(y => y.gunler.Length == 7).Select(y => y.kanal + Dil.T(" yayını ", " at ") + y.saat));
         alt.Text = h.Count == 0 ? "" : Dil.T("Her gün:  ", "Every day:  ") + string.Join("  ·  ", h);
     }
@@ -161,7 +161,7 @@ public class Takvim
         d.Children.Add(bas);
 
         var liste = new StackPanel();
-        foreach (var g in widget.Gorevler.Where(x => Gorunur(x, gun, bugun))) liste.Children.Add(Kart(g, gun, liste));
+        foreach (var g in widget.Gorevler.Where(x => Gorunur(x, gun, bugun)).OrderBy(x => SaatBul.Gunun(x, gun) ?? "99", StringComparer.Ordinal)) liste.Children.Add(Kart(g, gun, liste));
         if (!gecmis)
         {
             var ekle = new Button { Content = Dil.T("+ Ekle", "+ Add"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(0, 2, 0, 0) };
@@ -170,7 +170,7 @@ public class Takvim
             ekle.Click += delegate
             {
                 int yer = liste.Children.IndexOf(ekle);
-                YaziKutusu(liste, yer, "", delegate(string s) { widget.EkleGun(s, gun); });
+                YaziKutusu(liste, yer, "", null, gun, delegate(string s, string sa) { widget.EkleGun(s, gun, sa); });
             };
             liste.Children.Add(ekle);
         }
@@ -187,7 +187,7 @@ public class Takvim
         if (bitti) metin.TextDecorations = TextDecorations.Strikethrough;
         var ic = new StackPanel();
         ic.Children.Add(metin);
-        string not = g.tekrar == "haftalik" ? Dil.Her(gun.DayOfWeek) : g.not;
+        string not = string.Join(" · ", new[] { g.saat, g.tekrar == "haftalik" ? Dil.Her(gun.DayOfWeek) : g.not }.Where(s => !string.IsNullOrWhiteSpace(s)));
         if (!string.IsNullOrWhiteSpace(not)) ic.Children.Add(Widget.Yazi(not, 11, "Soluk", new Thickness(0, 2, 0, 0)));
 
         var k = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(8, 6, 6, 7), Margin = new Thickness(0, 0, 0, 5), Child = ic };
@@ -200,7 +200,7 @@ public class Takvim
             int yer = liste.Children.IndexOf(k);
             if (x == null || yer < 0) return;
             liste.Children.Remove(k);
-            YaziKutusu(liste, yer, Widget.Birlestir(x), delegate(string s) { widget.Degistir(id, delegate(Gorev y) { Widget.Ayir(s, y); }); widget.Ciz(); });
+            YaziKutusu(liste, yer, Widget.Birlestir(x), x.saat, gun, delegate(string s, string sa) { widget.Degistir(id, delegate(Gorev y) { Widget.Yaz(s, y, sa); SaatBul.GecmisiSustur(y, Tiktik.Simdi()); }); widget.Ciz(); });
         };
         if (!bitti)
         {
@@ -226,14 +226,20 @@ public class Takvim
         return k;
     }
 
-    void YaziKutusu(StackPanel liste, int yer, string ilk, Action<string> kaydet)
+    void YaziKutusu(StackPanel liste, int yer, string ilk, string ilkSaat, DateTime gun, Action<string, string> kaydet)
     {
         duzenleniyor = true;
         var t = new TextBox { Text = ilk, MaxLength = 200, TextWrapping = TextWrapping.Wrap };
         t.SetResourceReference(FrameworkElement.StyleProperty, "SadeKutu");
         t.FontSize = 12.5;
         AutomationProperties.SetName(t, Dil.T("İşi yaz", "Write the task"));
-        var k = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(6, 6, 6, 7), Margin = new Thickness(0, 0, 0, 5), Child = t };
+        SaatSatiri saat = null;
+        Action bak = delegate { saat.Guncelle(gun == Widget.Bugun()); };
+        saat = new SaatSatiri(t, ilkSaat, bak, true) { Margin = new Thickness(0, 5, 0, 0) };
+        t.TextChanged += delegate { bak(); };
+        bak();
+        var ic = new StackPanel(); ic.Children.Add(t); ic.Children.Add(saat);
+        var k = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(6, 6, 6, 7), Margin = new Thickness(0, 0, 0, 5), Child = ic };
         k.SetResourceReference(Border.BackgroundProperty, "Zemin");
         k.SetResourceReference(Border.BorderBrushProperty, "Vurgu");
         liste.Children.Insert(yer, k);
@@ -243,7 +249,7 @@ public class Takvim
             if (tamam) return;
             tamam = true;
             duzenleniyor = false;
-            if (yaz && t.Text.Trim().Length > 0 && t.Text != ilk) kaydet(t.Text);
+            if (yaz && t.Text.Trim().Length > 0 && (t.Text != ilk || saat.Saat != (ilkSaat ?? ""))) kaydet(saat.Metin, saat.Saat);
             Ciz();
         };
         t.PreviewKeyDown += delegate(object s, KeyEventArgs e)

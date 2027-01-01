@@ -1,4 +1,4 @@
-// Tiktik: masaüstünün sağ altında duran küçük yapılacaklar listesi.
+﻿// Tiktik: masaüstünün sağ altında duran küçük yapılacaklar listesi.
 // Windows'la gelen derleyiciyle derlenir (C# 5), kurulum gerektirmez: derle.bat
 using System;
 using System.Collections.Generic;
@@ -33,6 +33,8 @@ public class Gorev
     public int[] gunler { get; set; }        // haftalık için 1 = pazartesi ... 7 = pazar
     public string tarih { get; set; }        // tek seferlik iş hangi günden itibaren görünsün
     public List<string> bitenler { get; set; } // tik atılan günler
+    public string saat { get; set; }         // "18:00": o saatte haber verir
+    public string haber { get; set; }        // "2027-01-05" o günün haberi alındı, "2027-01-05 18:10" o saate ertelendi
 }
 
 public class Dosya { public List<Gorev> gorevler { get; set; } }
@@ -173,6 +175,7 @@ public class Widget
         izleyici.EnableRaisingEvents = true;
 
         bildirim.Tick += delegate { BildirimiKapat(); };
+        zilSaat.Tick += delegate { ZilBak(); };
         var saat = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
         saat.Tick += delegate { DakikaBak(); };
         saat.Start();
@@ -186,6 +189,7 @@ public class Widget
     {
         bool yeniGun = Bugun() != cizilenGun;
         if (Yukle() || yeniGun) Tazele(yeniGun);
+        ZilBak();
         if (tiktik != null) tiktik.YilbasiBak();
         if (tiktik != null && KartVar && ayar.sonKart != Anahtar(HaftaKarti.Hafta(Tiktik.Simdi()))) tiktik.ZarfGetir();
     }
@@ -311,11 +315,12 @@ public class Widget
         BildirimiKapat();
     }
 
-    internal void EkleGun(string metin, DateTime gun)
+    internal void EkleGun(string metin, DateTime gun, string saat = null)
     {
         Yukle();
         var g = new Gorev { id = YeniId(), bitenler = new List<string>(), tekrar = "yok", tarih = Anahtar(gun) };
-        Ayir(metin, g);
+        Yaz(metin, g, saat);
+        SaatBul.GecmisiSustur(g, Tiktik.Simdi());
         gorevler.Add(g);
         Kaydet();
         Ciz();
@@ -333,6 +338,7 @@ public class Widget
                 mesaj = g.metin + ": " + Dil.T("artık ", "now ") + Dil.Her(yeniGun.DayOfWeek).Substring(0, 1).ToLowerInvariant() + Dil.Her(yeniGun.DayOfWeek).Substring(1) + ".";
             }
             else g.tarih = Anahtar(yeniGun);
+            if (yeniGun == Bugun()) SaatBul.GecmisiSustur(g, Tiktik.Simdi());
         });
         Ciz();
         return mesaj;
@@ -355,6 +361,54 @@ public class Widget
         int fark = (gun.Date - t).Days;
         if (fark < 1) return null;
         return fark == 1 ? Dil.T("dünden kaldı", "from yesterday") : Dil.T(fark + " gündür bekliyor", "waiting for " + fark + " days");
+    }
+
+    // ---------- saatli işler ----------
+
+    readonly DispatcherTimer zilSaat = new DispatcherTimer();   // yalnız son dakikada, tam vaktinde çalsın diye
+    readonly List<Action> saatYazilari = new List<Action>();    // listedeki "18:00", geçince "18:00 geçti" olur
+    List<string> calanlar = new List<string>();
+
+    /// Saati gelen iş varsa Tiktik'e haber verdirir. Dakikada bir ve liste her değiştiğinde bakılır.
+    void ZilBak()
+    {
+        zilSaat.Stop();
+        foreach (var y in saatYazilari) y();
+        if (tiktik == null) return;
+        DateTime n = Tiktik.Simdi(), gun = n.Date;
+        var l = gorevler.Where(g => Gorunur(g, gun) && !Bitti(g, gun)).Select(g => new { g, an = SaatBul.Haber(g, gun) }).Where(x => x.an.HasValue).OrderBy(x => x.an.Value).ToList();
+        var calan = l.Where(x => x.an <= n).ToList();
+        calanlar = calan.Select(x => x.g.id).ToList();
+        if (calan.Count == 0) tiktik.ZilSus();
+        else
+        {
+            var ilk = calan[0]; int daha = calan.Count - 1;
+            tiktik.ZilCal(n - ilk.an.Value > TimeSpan.FromMinutes(5) ? Dil.Gecti(ilk.g.saat) : ilk.g.saat, ilk.g.metin, daha == 0 ? null : Dil.T("ve " + daha + " iş daha", "and " + daha + " more"), string.Join(",", calanlar.OrderBy(x => x)));
+        }
+        var sonra = l.FirstOrDefault(x => x.an > n);
+        if (sonra == null || sonra.an.Value - n > TimeSpan.FromSeconds(65)) return;
+        zilSaat.Interval = sonra.an.Value - n + TimeSpan.FromMilliseconds(40);
+        zilSaat.Start();
+    }
+
+    internal void ZilTamam() { ZilYaz(Anahtar(Bugun())); }
+
+    /// On dakika sonraya bırakır. Gün bitiyorsa 23:59'u geçmez; o da geçtiyse erteleyemez.
+    internal bool ZilErtele()
+    {
+        DateTime n = Tiktik.Simdi(), yeni = n.AddMinutes(10), son = n.Date.AddMinutes(24 * 60 - 1);
+        if (yeni > son) yeni = son;
+        ZilYaz(Anahtar(n) + (yeni > n ? " " + yeni.ToString("HH:mm", CultureInfo.InvariantCulture) : ""));
+        return yeni > n;
+    }
+
+    void ZilYaz(string haber)
+    {
+        var l = calanlar;
+        Yukle();
+        foreach (var g in gorevler.Where(x => l.Contains(x.id))) g.haber = haber;
+        Kaydet();
+        ZilBak();
     }
 
     static bool Bitti(Gorev g, DateTime gun) { return g.bitenler.Contains(Anahtar(gun)); }
@@ -502,7 +556,7 @@ public class Widget
         Ciz();
         if (takvim != null) takvim.MetinleriKur();
         // Seçilen düğme kendi olayı içinde silinmesin diye bir sonraki turda
-        Sonra(delegate { if (ayarlar != null) ayarlar.Ciz(); if (tanitim != null) tanitim.Ciz(); if (gardirop != null) gardirop.Ciz(); if (bahcePenceresi != null) bahcePenceresi.Ciz(); if (haftaKarti != null) haftaKarti.Ciz(); if (odakPenceresi != null) odakPenceresi.Ciz(); });
+        Sonra(delegate { if (ayarlar != null) ayarlar.Ciz(); if (tanitim != null) tanitim.Ciz(); if (gardirop != null) gardirop.Ciz(); if (bahcePenceresi != null) bahcePenceresi.Ciz(); if (haftaKarti != null) haftaKarti.Ciz(); if (odakPenceresi != null) odakPenceresi.Ciz(); if (tiktik != null) tiktik.ZilBalonKapat(); ZilBak(); });
     }
 
     internal void TiktikGorunusu()
@@ -519,7 +573,7 @@ public class Widget
         GunuOku(gun);
         gunYazi.Text = Dil.GunAdi(gun);
         rutinOdakta = rutin != null && rutin.Yaziyor;
-        liste.Children.Clear();
+        liste.Children.Clear(); saatYazilari.Clear();
 
         var yayinlar = Yayinlar();
         var yayin = GununYayinlari(yayinlar, gun);
@@ -528,7 +582,7 @@ public class Widget
         yayinYazi.Text = ne + string.Join(", ", yayin);
         yayinYazi.Visibility = yayin.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        var bugunku = gorevler.Where(g => Gorunur(g, gun)).ToList();
+        var bugunku = gorevler.Where(g => Gorunur(g, gun)).OrderBy(g => SaatBul.Gunun(g, gun) ?? "99", StringComparer.Ordinal).ToList(); // saatliler sırasıyla üstte
         Bolum(Dil.T("Bugün", "Today"), bugunku.Where(g => g.tekrar == "yok"), gun);
         if (dosyaBozuk) liste.Children.Add(Yazi(Dil.T("gorevler.json okunamadı", "Could not read gorevler.json"), 12, "Vurgu", new Thickness(8, 8, 8, 4)));
         else if (bugunku.Count == 0) liste.Children.Add(Yazi(Dil.T("Bugün için bir şey yok.", "Nothing for today."), 13, "Soluk", new Thickness(8, 8, 8, 4)));
@@ -600,6 +654,7 @@ public class Widget
         sonKalan = Kalan();
         if (takvim != null) takvim.Tazele();
         if (tiktik != null) tiktik.Ipucu("Tiktik: " + (sonKalan > 0 ? sonKalan + Dil.T(" iş kaldı", sonKalan == 1 ? " task left" : " tasks left") : Dil.T("bugünlük bir şey kalmadı", "nothing left for today")));
+        ZilBak();
     }
 
     internal static TextBlock Yazi(string metin, double boy, string renk, Thickness bosluk)
@@ -649,20 +704,20 @@ public class Widget
     bool rutinOdakta;
 
     /// id verilirse o iş rutine çevrilir ya da günleri değişir, verilmezse yeni rutindir.
-    void RutinAc(string id, string yazi)
+    void RutinAc(string id, string yazi, string saat = null)
     {
         var g = id == null ? null : gorevler.FirstOrDefault(x => x.id == id);
-        rutin = new RutinKutusu(g, g == null ? yazi : Birlestir(g), delegate(string s, string z) { return RutinKaydet(id, s, z); }, delegate { rutin = null; Ciz(); });
+        rutin = new RutinKutusu(g, g == null ? yazi : Birlestir(g), g == null ? saat : g.saat, delegate(string s, string z, string sa) { return RutinKaydet(id, s, z, sa); }, delegate { rutin = null; Ciz(); });
         Ciz();
         Sonra(delegate { if (rutin != null) rutin.Odaklan(); });
     }
 
-    bool RutinKaydet(string id, string s, string zaman)
+    bool RutinKaydet(string id, string s, string zaman, string saat)
     {
         var onceki = rutin; rutin = null;
         Gorev g = null;
-        if (id == null) g = YeniIs(s, zaman);
-        else if (Degistir(id, delegate(Gorev x) { Ayir(s, x); ZamanVer(x, zaman); })) { g = gorevler.First(x => x.id == id); Ciz(); }
+        if (id == null) g = YeniIs(s, zaman, saat);
+        else if (Degistir(id, delegate(Gorev x) { Yaz(s, x, saat); ZamanVer(x, zaman); SaatBul.GecmisiSustur(x, Tiktik.Simdi()); })) { g = gorevler.First(x => x.id == id); Ciz(); }
         if (g == null) { rutin = onceki; Ciz(); return false; } // yazdığı yerinde kalsın
         if (!Gorunur(g, cizilenGun)) Bildir((id == null ? Dil.T("Eklendi: ", "Added: ") : Dil.T("Kaydedildi: ", "Saved: ")) + ZamanAdi(zaman));
         return true;
@@ -701,21 +756,32 @@ public class Widget
         string id = g.id;
         var metin = Yazi(g.metin, 13.5, "Yazi", new Thickness(0, 0, 22, 0));
         var ic = new StackPanel();
-        ic.Children.Add(metin);
-        string alt = string.Join(" · ", new[] { g.not, NeZamandan(g, gun) }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        string saat = SaatBul.Gunun(g, gun);
+        var saatYazi = Yazi("", 12, "Soluk", new Thickness(8, 1, 5, 0));
+        var ust = new DockPanel(); DockPanel.SetDock(saatYazi, Dock.Right);
+        if (saat != null) { metin.Margin = new Thickness(0); ust.Children.Add(saatYazi); }
+        ust.Children.Add(metin);
+        ic.Children.Add(ust);
+        string alt = string.Join(" · ", new[] { g.not, NeZamandan(g, gun), saat == null ? g.saat : null }.Where(s => !string.IsNullOrWhiteSpace(s)));
         if (alt != "") ic.Children.Add(Yazi(alt, 11.5, "Soluk", new Thickness(0, 1, 22, 0)));
 
         var kutu = new CheckBox { IsChecked = Bitti(g, gun), Content = ic };
         kutu.SetResourceReference(FrameworkElement.StyleProperty, "Is");
         AutomationProperties.SetName(kutu, g.metin);
+        if (saat != null) AutomationProperties.SetHelpText(kutu, saat);
 
         Action boya = delegate
         {
             bool b = kutu.IsChecked == true;
             metin.TextDecorations = b ? TextDecorations.Strikethrough : null;
             metin.SetResourceReference(TextBlock.ForegroundProperty, b ? "Biten" : "Yazi");
+            bool gecti = !b && SaatBul.Gecti(g, Tiktik.Simdi());
+            saatYazi.Text = saat == null ? "" : gecti ? Dil.Gecti(saat) : saat;
+            saatYazi.FontWeight = gecti ? FontWeights.SemiBold : FontWeights.Normal;
+            saatYazi.SetResourceReference(TextBlock.ForegroundProperty, gecti ? "Vurgu" : b ? "Biten" : "Soluk");
         };
         boya();
+        if (saat != null) saatYazilari.Add(boya);
 
         RoutedEventHandler tik = delegate { boya(); Tikle(id, gun, kutu.IsChecked == true); };
         kutu.Checked += tik; kutu.Unchecked += tik;
@@ -728,10 +794,11 @@ public class Widget
         var satir = new Grid();
         satir.Children.Add(kutu);
         satir.Children.Add(nokta);
-        satir.MouseEnter += delegate { nokta.Opacity = 1; };
-        satir.MouseLeave += delegate { nokta.Opacity = nokta.IsKeyboardFocused ? 1 : 0; };
-        nokta.GotKeyboardFocus += delegate { nokta.Opacity = 1; };
-        nokta.LostKeyboardFocus += delegate { nokta.Opacity = 0; };
+        Action<bool> noktali = delegate(bool b) { nokta.Opacity = b ? 1 : 0; saatYazi.Opacity = b ? 0 : 1; }; // düğme saatin yerinde çıkar
+        satir.MouseEnter += delegate { noktali(true); };
+        satir.MouseLeave += delegate { noktali(nokta.IsKeyboardFocused); };
+        nokta.GotKeyboardFocus += delegate { noktali(true); };
+        nokta.LostKeyboardFocus += delegate { noktali(false); };
         nokta.Click += delegate { Ac(IsMenusu(id, satir), nokta); };
         satir.MouseRightButtonUp += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; Ac(IsMenusu(id, satir), null); };
         return satir;
@@ -760,6 +827,7 @@ public class Widget
         var g = gorevler.FirstOrDefault(x => x.id == id);
         if (g == null) return m;
         m.Items.Add(Oge(Dil.T("Düzenle", "Edit"), delegate { Duzenle(id, satir); }));
+        if (!Bitti(g, cizilenGun)) m.Items.Add(Oge(g.saat == null ? Dil.T("Saat ver…", "Set a time…") : Dil.T("Saati değiştir…", "Change the time…"), delegate { Sonra(delegate { SaatVer(id, satir); }); }));
         if (g.tekrar != "yok") m.Items.Add(Oge(Dil.T("Günlerini değiştir…", "Change the days…"), delegate { RutinAc(id, null); }));
         else if (!Bitti(g, cizilenGun)) m.Items.Add(Oge(Dil.T("Rutin yap…", "Make it a routine…"), delegate { RutinAc(id, null); }));
         if (g.tekrar == "yok" && !Bitti(g, cizilenGun))
@@ -772,22 +840,43 @@ public class Widget
         return m;
     }
 
+    /// Seçici işin altında açılır, kapanınca bir kez kaydeder.
+    void SaatVer(string id, Grid satir)
+    {
+        var g = gorevler.FirstOrDefault(x => x.id == id);
+        if (g == null) return;
+        string saat = g.saat;
+        SaatSecici.Ac(satir, saat, delegate(string s) { saat = s; }, delegate
+        {
+            if (saat == g.saat) return;
+            Degistir(id, delegate(Gorev x) { x.saat = saat; x.haber = null; SaatBul.GecmisiSustur(x, Tiktik.Simdi()); });
+            Ciz();
+        }, true);
+    }
+
     void Duzenle(string id, Grid satir)
     {
         var g = gorevler.FirstOrDefault(x => x.id == id);
         if (g == null) return;
-        var t = new TextBox { Text = Birlestir(g), MaxLength = 200, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(35, 6, 8, 6) };
+        var t = new TextBox { Text = Birlestir(g), MaxLength = 200, TextWrapping = TextWrapping.Wrap };
         t.SetResourceReference(FrameworkElement.StyleProperty, "SadeKutu");
         AutomationProperties.SetName(t, Dil.T("Düzenle", "Edit"));
         satir.Children.Clear();
-        satir.Children.Add(t);
         bool tamam = false;
+        SaatSatiri saat = null;
+        Action bak = delegate { saat.Guncelle(Gorunur(g, Bugun())); };
+        saat = new SaatSatiri(t, g.saat, bak) { Margin = new Thickness(0, 5, 0, 0) };
+        t.TextChanged += delegate { bak(); };
+        bak();
+        var ic = new StackPanel { Margin = new Thickness(35, 6, 8, 6) };
+        ic.Children.Add(t); ic.Children.Add(saat);
+        satir.Children.Add(ic);
         Action<bool> bitir = delegate(bool kaydet)
         {
             if (tamam) return;
             tamam = true;
             if (kaydet && t.Text.Trim().Length > 0)
-                Degistir(id, delegate(Gorev x) { Ayir(t.Text, x); });
+                Degistir(id, delegate(Gorev x) { Yaz(saat.Metin, x, saat.Saat); SaatBul.GecmisiSustur(x, Tiktik.Simdi()); });
             Ciz();
         };
         t.PreviewKeyDown += delegate(object s, KeyEventArgs e)
@@ -796,7 +885,20 @@ public class Widget
             else if (e.Key == Key.Escape) { e.Handled = true; bitir(false); }
         };
         t.LostKeyboardFocus += delegate { bitir(true); };
-        Sonra(delegate { t.Focus(); t.CaretIndex = t.Text.Length; });
+        Sonra(delegate
+        {
+            t.Focus();
+            t.CaretIndex = t.Text.Length;
+        });
+    }
+
+    /// Yazıdan işin adını ve notunu alır. saat verilmezse yazıda aranır; "" saatsiz demektir, yazıya dokunulmaz.
+    internal static void Yaz(string s, Gorev g, string saat = null)
+    {
+        string eski = g.saat;
+        Ayir(s, g);
+        if (saat == null) SaatBul.Ayir(g); else g.saat = saat == "" ? null : saat;
+        if (g.saat != eski) g.haber = null;
     }
 
     // "Ödevi bitir #Matematik" -> iş: Ödevi bitir, altında: Matematik. # sonrası satır sonuna kadar not sayılır.
@@ -811,6 +913,7 @@ public class Widget
         if (g.not == "") g.not = null;
     }
 
+    /// Düzenlenecek yazı: ad ve not. Saat kutunun altındaki düğmede durur.
     internal static string Birlestir(Gorev g) { return string.IsNullOrWhiteSpace(g.not) ? g.metin : g.metin + (char.IsDigit(g.not[0]) ? " # " : " #") + g.not; }
 
     internal static string ZamanAdi(string z)
@@ -1019,20 +1122,24 @@ public class Widget
     void YeniGuncelle()
     {
         ipucu.Visibility = yeni.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        yeniSaat.Guncelle(secim == "bugun");
         bool gun = secim[0] == 't';
         zBugun.Tag = secim == "bugun" ? "secili" : null; zYarin.Tag = secim == "yarin" ? "secili" : null; zGun.Tag = gun ? "secili" : null;
         zGun.Content = gun ? TarihOku(secim).ToString(Dil.T("d MMM ddd", "ddd, MMM d"), Dil.Kultur) : Dil.T("Başka gün", "Later");
-        zamanlar.Visibility = yeni.IsKeyboardFocused || yeni.Text.Length > 0 || zamanlar.IsKeyboardFocusWithin || gunMenusuAcik
+        yeniSaat.Visibility = zamanlar.Visibility = yeni.IsKeyboardFocused || yeni.Text.Length > 0 || zamanlar.IsKeyboardFocusWithin || gunMenusuAcik || SaatSecici.Acik
             ? Visibility.Visible : Visibility.Collapsed;
     }
 
     Button zBugun, zYarin, zGun;
+    SaatSatiri yeniSaat;
     bool gunMenusuAcik;
 
     /// Yazarken kutunun altında duran seçenekler.
     void ZamanlariKur()
     {
         zamanlar.Children.Clear();
+        yeniSaat = new SaatSatiri(yeni, null, YeniGuncelle) { Margin = new Thickness(0, -4, 0, 10) };
+        ((ContentControl)pencere.FindName("SaatYeri")).Content = yeniSaat;
         Action<string> sec = delegate(string z) { secim = z; YeniGuncelle(); Sonra(delegate { yeni.Focus(); }); };
         Func<string, Action, Button> cip = delegate(string ad, Action is_)
         {
@@ -1052,16 +1159,17 @@ public class Widget
             m.Closed += delegate { gunMenusuAcik = false; Sonra(YeniGuncelle); };
             Ac(m, zGun);
         });
-        cip(Dil.T("Rutin", "Routine"), delegate { string s = yeni.Text; secim = "bugun"; yeni.Clear(); RutinAc(null, s); });
+        cip(Dil.T("Rutin", "Routine"), delegate { string s = yeniSaat.Metin, sa = yeniSaat.Saat; secim = "bugun"; yeniSaat.Sifirla(); yeni.Clear(); RutinAc(null, s, sa); });
     }
 
     void Ekle()
     {
         if (yeni.Text.Trim().Length == 0) return;
-        var g = YeniIs(yeni.Text, secim);
+        var g = YeniIs(yeniSaat.Metin, secim, yeniSaat.Saat);
         if (g == null) return; // kaydedilemedi, yazdığı yerinde kalsın
         string zaman = secim;
         secim = "bugun";
+        yeniSaat.Sifirla();
         yeni.Clear();
         if (!Gorunur(g, cizilenGun)) Bildir(Dil.T("Eklendi: ", "Added: ") + ZamanAdi(zaman));
     }
@@ -1075,12 +1183,13 @@ public class Widget
     }
 
     /// İşi listeye ekleyip kaydeder; kaydedilemezse null döner.
-    internal Gorev YeniIs(string yazi, string zaman)
+    internal Gorev YeniIs(string yazi, string zaman, string saat = null)
     {
         Yukle();
         var g = new Gorev { id = YeniId(), bitenler = new List<string>(), tekrar = "yok" };
-        Ayir(yazi, g);
+        Yaz(yazi, g, saat);
         ZamanVer(g, zaman);
+        SaatBul.GecmisiSustur(g, Tiktik.Simdi());
         gorevler.Add(g);
         if (!Kaydet()) { gorevler.Remove(g); return null; }
         Ciz();
@@ -1130,7 +1239,7 @@ public class Widget
         if (pencere == null) return;
         Rect a = SystemParameters.WorkArea;
         pencere.Height = Math.Min(660, a.Height);
-        ((ScrollViewer)pencere.FindName("Kaydir")).MaxHeight = pencere.Height - 236; // üst başlık ile altta yazarken açılan seçenekler sığsın
+        ((ScrollViewer)pencere.FindName("Kaydir")).MaxHeight = pencere.Height - 262; // üst başlık ile altta yazarken açılan seçenekler sığsın
         pencere.Left = a.Right - pencere.Width;
         pencere.Top = a.Bottom - pencere.Height;
     }
@@ -1173,6 +1282,9 @@ public class Widget
         }
         KatmaniUygula(h, ustte());
     }
+
+    /// Tıklanınca öne geçmez, Alt+Tab'da çıkmaz.
+    internal static void OdakAlma(Window w) { IntPtr h = new WindowInteropHelper(w).Handle; SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x08000080); }
 
     internal static void TiklamayiGecir(Window w)
     {

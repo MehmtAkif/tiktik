@@ -182,8 +182,8 @@ public class AyarPenceresi : Pencerecik
             Dil.T("Bir saat aralıksız oturunca esnemeyi, listende “su iç” varsa suyu.", "To stretch after an hour of sitting, and to drink water if “drink water” is on your list."),
             a.hatirlat, delegate(bool x) { a.hatirlat = x; widget.AyarKaydet(); }));
 
-        icerik.Children.Add(Widget.Yazi(Dil.T("Odak", "Focus"), 12, "Soluk", new Thickness(8, 12, 8, 3)));
-        icerik.Children.Add(Anahtar(Dil.T("Süre bitince ses çalsın", "Play a sound when time is up"), null, a.odakSes, delegate(bool x) { a.odakSes = x; widget.AyarKaydet(); }));
+        icerik.Children.Add(Widget.Yazi(Dil.T("Ses", "Sound"), 12, "Soluk", new Thickness(8, 12, 8, 3)));
+        icerik.Children.Add(Anahtar(Dil.T("Ses çalsın", "Play a sound"), Dil.T("Odak süresi bitince ve bir işin saati gelince.", "When focus time is up and when a task is due."), a.odakSes, delegate(bool x) { a.odakSes = x; widget.AyarKaydet(); }));
 
         var alt = new StackPanel { Orientation = Orientation.Horizontal };
         var t = Dugme(Dil.T("Tanıtımı göster", "Show the intro"), "SadeDugme", delegate { pencere.Close(); widget.TanitimAc(); });
@@ -273,10 +273,11 @@ public class Tanitim : Pencerecik
         {
             ad.Text = Dil.T("İşini yaz, bitince tik at", "Write it down, tick it off");
             Sahne("sevinc", 1, 1, null);
-            s.Children.Add(Satir(Dil.T("Eklemek için", "To add"), Dil.T("panelin altındaki kutuya yaz, Enter'a bas.", "type in the box under the list and press Enter.")));
-            s.Children.Add(Satir(Dil.T("Başka gün, rutin", "Other days, routines"), Dil.T("yazarken altta çıkan düğmelerden seç.", "pick from the buttons that show up as you type.")));
+            s.Children.Add(Satir(Dil.T("Eklemek için", "To add"), Dil.T("panelin altındaki kutuya yaz, Enter'a bas.", "type under the list, press Enter.")));
+            s.Children.Add(Satir(Dil.T("Başka gün, rutin", "Other days"), Dil.T("yazarken altta çıkan düğmelerden seç.", "pick a day or a routine as you type.")));
+            s.Children.Add(Satir(Dil.T("Saat için", "For a time"), Dil.T("“Saat ekle”ye bas ya da yaz: Ders çalış 18:00", "press Add a time, or type it: Call mom 18:00")));
             s.Children.Add(Satir(Dil.T("Not için", "For a note"), Dil.T("sonuna # koy: Ödevi bitir #Matematik", "end with a #: Finish homework #Math")));
-            s.Children.Add(Satir(Dil.T("Bütün hafta için", "For the whole week"), Dil.T("takvimi aç, işleri günler arasında sürükle.", "open the calendar and drag tasks between days.")));
+            s.Children.Add(Satir(Dil.T("Bütün hafta için", "Whole week"), Dil.T("takvimi aç, işleri günler arasında sürükle.", "drag tasks between days in the calendar.")));
         }
         else if (sayfa == 2)
         {

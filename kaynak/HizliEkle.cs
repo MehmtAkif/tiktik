@@ -1,4 +1,4 @@
-// Kısayolla iş ekleme: hangi programda olursan ol ekranın ortasında küçük bir kutu açılır, Tiktik üstüne oturur.
+﻿// Kısayolla iş ekleme: hangi programda olursan ol ekranın ortasında küçük bir kutu açılır, Tiktik üstüne oturur.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -126,13 +126,13 @@ public class HizliEkle
     readonly TextBox yazi;
     readonly TextBlock ipucu, sonuc;
     readonly StackPanel tamamSatiri;
-    readonly Button gun;
+    readonly Button gun, saat;
     readonly Border cip;
     readonly Action<double, double, bool> poz;
     readonly TranslateTransform ziplama = new TranslateTransform();
     readonly DispatcherTimer kapat = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.3) };
     IntPtr onceki;
-    string elle, zaman = "bugun", kalan = "";
+    string elle, zaman = "bugun", kalan = "", bulunanSaat, kaldirilanSaat, secilenSaat, gecerliSaat;
     bool kapandi;
 
     internal bool Eklendi { get; private set; }
@@ -152,6 +152,10 @@ public class HizliEkle
         gun.Click += delegate { Widget.Ac(widget.ZamanMenusu(zaman, delegate(string z) { elle = z; Guncelle(); yazi.Focus(); }), gun); };
         cip = new Border { CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 11, 0), VerticalAlignment = VerticalAlignment.Center, Child = gun };
 
+        saat = new Button { Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Focusable = false };
+        saat.SetResourceReference(FrameworkElement.StyleProperty, "Cip");
+        saat.Click += delegate { SaatSecici.Ac(saat, gecerliSaat, SaatSec, delegate { }); };
+
         var tik = new Path { Data = Geometry.Parse("M0,6 L5,11 L14,0"), StrokeThickness = 2.4, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
             VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 11, 0) };
         tik.SetResourceReference(Shape.StrokeProperty, "Vurgu");
@@ -163,6 +167,7 @@ public class HizliEkle
         var satir = new DockPanel();
         DockPanel.SetDock(cip, Dock.Right);
         satir.Children.Add(cip);
+        DockPanel.SetDock(saat, Dock.Right); satir.Children.Add(saat);
         var yaziYeri = new Grid(); yaziYeri.Children.Add(ipucu); yaziYeri.Children.Add(yazi);
         satir.Children.Add(yaziYeri);
         var ic = new Grid(); ic.Children.Add(satir); ic.Children.Add(tamamSatiri);
@@ -183,13 +188,14 @@ public class HizliEkle
         TextOptions.SetTextFormattingMode(pencere, TextFormattingMode.Display);
         pencere.PreviewKeyDown += delegate(object s, KeyEventArgs e)
         {
-            if (e.Key == Key.Escape) { e.Handled = true; taslak = ""; Kapat(true); }
+            if (e.Key == Key.Escape && SaatSecici.Kapat()) e.Handled = true;
+            else if (e.Key == Key.Escape) { e.Handled = true; taslak = ""; Kapat(true); }
             else if (e.Key == Key.Enter && yazi.IsKeyboardFocused) { e.Handled = true; Ekle(); }
         };
         pencere.Deactivated += delegate { if (!Eklendi && !kapandi) { taslak = yazi.Text; Kapat(false); } };
         pencere.Closed += delegate { kapandi = true; kapat.Stop(); kapaninca(); };
         kapat.Tick += delegate { Kapat(false); };
-        yazi.TextChanged += delegate { if (yazi.Text.Trim() == "") elle = null; Guncelle(); };
+        yazi.TextChanged += delegate { if (yazi.Text.Trim() == "") elle = secilenSaat = null; Guncelle(); };
         yazi.SelectionChanged += delegate { Bak(); };
     }
 
@@ -224,16 +230,38 @@ public class HizliEkle
     {
         var g = new Gorev();
         Widget.Ayir(yazi.Text, g);
+        bulunanSaat = SaatBul.Ayir(g);
+        bool kalsin = secilenSaat == null;                          // kaldırılan saat yazıda kalır
+        if (bulunanSaat != null && bulunanSaat == kaldirilanSaat && kalsin) Widget.Ayir(yazi.Text, g);
         string z = elle ?? GunBul.Bul(g.metin, Widget.Bugun(), out kalan);
         if (elle != null) kalan = g.metin;
-        g.metin = kalan; kalan = Widget.Birlestir(g);
+        g.metin = kalan;
+        if (bulunanSaat == null && (bulunanSaat = SaatBul.Ayir(g)) != null && bulunanSaat == kaldirilanSaat && kalsin) g.metin = kalan; // "yarın 18.30 dişçi": gün çıkınca saat başta kalır
+        if (bulunanSaat == null) kaldirilanSaat = null;
+        kalan = Widget.Birlestir(g);
         zaman = z ?? "bugun";
+        string s = gecerliSaat = bulunanSaat != null && bulunanSaat != kaldirilanSaat ? bulunanSaat : secilenSaat;
+        bool gecti = s != null && zaman == "bugun" && string.CompareOrdinal(s, Tiktik.Simdi().ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)) <= 0;
+        saat.Content = s == null ? Dil.T("Saat ekle", "Add a time") : gecti ? Dil.Gecti(s) : s;
+        saat.Tag = s == null || gecti ? null : "secili";
+        Widget.IpucuVer(saat, s == null ? Dil.T("Saat ekle", "Add a time") : Dil.T("Saati değiştir: ", "Change the time: ") + s);
         ipucu.Visibility = yazi.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         gun.Content = Widget.ZamanAdi(zaman);
         AutomationProperties.SetName(gun, Dil.T("Ne zaman: ", "When: ") + gun.Content);
         cip.SetResourceReference(Border.BackgroundProperty, z != null ? "Vurgu" : "Ustunde");
         if (z != null) gun.Foreground = Brushes.White; else gun.ClearValue(Control.ForegroundProperty);
         Bak();
+    }
+
+    /// Seçilen saat, yazılmış olanın yerine geçer. null: saat kaldırıldı, yazı olduğu gibi kalır.
+    void SaatSec(string s)
+    {
+        string k;
+        bool yazili = bulunanSaat != null && bulunanSaat != kaldirilanSaat;
+        secilenSaat = s;
+        if (s == null || yazili && SaatBul.Bul(yazi.Text, out k) == null) kaldirilanSaat = bulunanSaat;
+        else if (yazili) { SaatBul.Bul(yazi.Text, out k); yazi.Text = k; yazi.CaretIndex = k.Length; }
+        Guncelle();
     }
 
     /// Gözleri yazıyı izler.
@@ -247,11 +275,11 @@ public class HizliEkle
     void Ekle()
     {
         if (Eklendi || kalan.Trim().Length == 0) return;
-        var g = widget.YeniIs(kalan, zaman);
+        var g = widget.YeniIs(kalan, zaman, gecerliSaat ?? "");
         Eklendi = g != null;
         if (!Eklendi) { gun.Content = Dil.T("Kaydedilemedi", "Could not save"); return; } // yazdığı yerinde kalır, yeniden deneyebilir
-        sonuc.Text = Widget.EklendiYazisi(zaman) + g.metin;
-        ((UIElement)yazi.Parent).Visibility = cip.Visibility = Visibility.Collapsed;
+        sonuc.Text = Widget.EklendiYazisi(zaman) + g.metin + (g.saat == null ? "" : ", " + g.saat);
+        ((UIElement)yazi.Parent).Visibility = cip.Visibility = saat.Visibility = Visibility.Collapsed;
         tamamSatiri.Visibility = Visibility.Visible;
         poz(0, 0, true);
         ziplama.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -9, TimeSpan.FromMilliseconds(130)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), EasingFunction = new QuadraticEase() });
