@@ -95,6 +95,7 @@ public static class Program
                 e.Handled = ++hataSayisi <= 5; // tek bir aksaklık programı kapatmasın; üst üste geliyorsa kapansın
             };
             AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e) { HataYaz(klasor, e.ExceptionObject); };
+            if (!deneme) Widget.AcilisOnar(Widget.KisayolYolu(), Process.GetCurrentProcess().MainModule.FileName);
             var w = new Widget(klasor);
             w.Goster();
             app.Run();
@@ -1023,7 +1024,7 @@ public partial class Widget
         try { File.WriteAllText(ayarYolu, json.Serialize(ayar), new UTF8Encoding(false)); } catch { Bildir(Dil.T("Ayar kaydedilemedi", "Could not save the setting")); }
     }
 
-    static string KisayolYolu()
+    internal static string KisayolYolu()
     {
         string klasor = Environment.GetFolderPath(Environment.SpecialFolder.Startup), eski = Path.Combine(klasor, "Günlük.lnk"); // ilk sürümdeki ad
         return File.Exists(eski) ? eski : Path.Combine(klasor, "Tiktik.lnk");
@@ -1035,14 +1036,34 @@ public partial class Widget
     {
         try
         {
-            if (!ac) { File.Delete(KisayolYolu()); return; }
-            dynamic kabuk = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-            dynamic k = kabuk.CreateShortcut(KisayolYolu());
-            k.TargetPath = Process.GetCurrentProcess().MainModule.FileName;
-            k.WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory;
-            k.Save();
+            if (ac) KisayolYaz(KisayolYolu(), Process.GetCurrentProcess().MainModule.FileName);
+            else File.Delete(KisayolYolu());
         }
         catch { Bildir(Dil.T("Başlangıç ayarı değişmedi", "Startup setting did not change")); }
+    }
+
+    static dynamic KisayolAc(string lnk)
+    {
+        dynamic kabuk = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        return kabuk.CreateShortcut(lnk);
+    }
+
+    static void KisayolYaz(string lnk, string exe)
+    {
+        dynamic k = KisayolAc(lnk);
+        k.TargetPath = exe;
+        k.WorkingDirectory = Path.GetDirectoryName(exe);
+        k.Save();
+    }
+
+    /// Program taşındıysa başlangıç kısayolu boşa düşer; yeni yerini gösterir. Ayar kapalıysa ya da gösterdiği dosya duruyorsa dokunmaz.
+    internal static void AcilisOnar(string lnk, string exe)
+    {
+        try
+        {
+            if (File.Exists(lnk) && !File.Exists((string)KisayolAc(lnk).TargetPath)) KisayolYaz(lnk, exe);
+        }
+        catch { }
     }
 
     // ---------- Tiktik ----------

@@ -74,7 +74,7 @@ You do not have to wait for Sunday: the small card button above your list opens 
 
 ## Light on your computer
 
-It draws with the processor only, so your graphics card stays free. It uses about 45 MB of memory and pauses while a full-screen app is running.
+It draws with the processor only, so your graphics card stays free. It uses about 50 MB of memory and pauses while a full-screen app is running.
 
 ## Install
 
@@ -83,7 +83,7 @@ You need Windows 10 or 11. There is nothing else to install. It has been tested 
 1. Download `Tiktik.zip` from Releases and unzip it.
 2. Open `Tiktik.exe`. A short intro shows you around.
 
-Windows may say it does not know the publisher, because the program is not signed. Choose "More info", then "Run anyway". If you would rather build it yourself, download the source and double-click `derle.bat`; it uses the compiler that comes with Windows.
+Windows may say it does not know the publisher, because the program is not signed. Choose "More info", then "Run anyway". If Smart App Control is on in Windows 11, it may block unsigned programs completely. If you would rather build it yourself, download the source and double-click `derle.bat`; it uses the compiler that comes with Windows.
 
 To start it with Windows, right-click Tiktik, open Settings and turn on "Start when the computer starts".
 

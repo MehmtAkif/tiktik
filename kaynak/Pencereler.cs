@@ -159,9 +159,9 @@ public abstract class Pencerecik
             widget.Ayar.dolassin, delegate(bool a) { widget.Ayar.dolassin = a; widget.AyarKaydet(); });
     }
 
-    protected CheckBox DansAnahtari()
+    protected CheckBox DansAnahtari(string metin)
     {
-        return Anahtar(Dil.T("Müzikte dans etsin", "Dance to music"), Dil.T("Spotify gibi müzik programlarında. Ses kaydedilmez.", "With music apps such as Spotify. Nothing is recorded."),
+        return Anahtar(metin, Dil.T("Spotify gibi müzik programlarında. Ses kaydedilmez.", "With music apps such as Spotify. Nothing is recorded."),
             widget.Ayar.dans, delegate(bool a) { widget.Ayar.dans = a; widget.AyarKaydet(); });
     }
 }
@@ -190,7 +190,7 @@ public class AyarPenceresi : Pencerecik
         icerik.Children.Add(AdKutusu(Dil.T("Adı", "Name"), delegate { adi.Text = widget.Adi; }));
         icerik.Children.Add(TiktikRengi(Dil.T("Rengi", "Color"), null));
         icerik.Children.Add(GezmeAnahtari(Dil.T("Gezsin", "Wander around")));
-        icerik.Children.Add(DansAnahtari());
+        icerik.Children.Add(DansAnahtari(Dil.T("Müzikte dans etsin", "Dance to music")));
         icerik.Children.Add(Anahtar(Dil.T("Hatırlatma yapsın", "Give reminders"),
             Dil.T("Bir saat aralıksız oturunca esnemeyi, listende “su iç” varsa suyu.", "To stretch after an hour of sitting, and to drink water if “drink water” is on your list."),
             a.hatirlat, delegate(bool x) { a.hatirlat = x; widget.AyarKaydet(); }));
@@ -363,7 +363,7 @@ public class Tanitim : Pencerecik
             ad.Text = Dil.T("Son birkaç seçim", "A few last choices");
             Sahne("kulaklik", 6, 6, null);
             s.Margin = new Thickness(0, 14, 0, 0);
-            s.Children.Add(AcilisAnahtari()); s.Children.Add(GezmeAnahtari(Dil.T("Masaüstünde gezeyim", "Let me wander"))); s.Children.Add(DansAnahtari());
+            s.Children.Add(AcilisAnahtari()); s.Children.Add(GezmeAnahtari(Dil.T("Masaüstünde gezeyim", "Let me wander"))); s.Children.Add(DansAnahtari(Dil.T("Müzikte dans edeyim", "Let me dance to music")));
         }
         icerik.Children.Add(s);
 

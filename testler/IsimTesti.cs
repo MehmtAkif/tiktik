@@ -126,7 +126,7 @@ public static class IsimTesti
         De("yazdikca baslik, ipucu ve dosya degisir", Basligi(tn) == "Merhaba, ben Pamuk" && Ipucu.StartsWith("Pamuk: ") && File.ReadAllText(ayarYolu).Contains("\"ad\":\"Pamuk\"") && tw.ActualHeight == boy);
         w.Ayar.dil = "en"; w.DilDegisti(); Bekle(0.3); De("Ingilizcede ad durur", Basligi(tn) == "Hi, I'm Pamuk" && Kutu(tn).Text == "Pamuk" && Hepsi(tn).Contains("What should my name be?") && tw.ActualHeight == boy); Cek(tn, "en");
         typeof(Tanitim).GetMethod("Git", F).Invoke(tn, new object[]{ 3 }); Bekle(0.2); De("son sayfa", Hepsi(tn).Contains("Let me wander") && tw.ActualHeight == boy);
-        w.Ayar.dil = "tr"; w.DilDegisti(); Bekle(0.3); De("son sayfa Turkce", Hepsi(tn).Contains("Masaüstünde gezeyim")); Kapat(tn);
+        w.Ayar.dil = "tr"; w.DilDegisti(); Bekle(0.3); De("son sayfa Turkce", Hepsi(tn).Contains("Masaüstünde gezeyim") && Hepsi(tn).Contains("Müzikte dans edeyim")); Kapat(tn);
 
         C(w, "AyarlarAc"); Bekle(0.4); var ap = G(w, "ayarlar");
         De("ayarlarda ad kutusu", Kutu(ap).Text == "Pamuk" && Hepsi(ap).Contains("|Pamuk|") && Hepsi(ap).Contains("|Adı|") && Hepsi(ap).Contains("|Rengi|") && Hepsi(ap).Contains("|Gezsin|"));
@@ -141,6 +141,13 @@ public static class IsimTesti
         De("kucuk ekranda ayarlar kayar", ((Window)G(ap, "pencere")).ActualHeight <= 400 && sv.ScrollableHeight > 100); Kapat(ap);
         De("yeniden acinca hatirlar", new Widget(b).Adi == "Pamuk");
         File.WriteAllText(ayarYolu, "{\"dil\":\"tr\",\"ad\":null}"); De("bos deger sorun cikarmaz", new Widget(b).Adi == "Tiktik");
+
+        // Başlangıç kısayolu (gerçek klasöre dokunmaz)
+        string lnk = Path.Combine(dir, "deneme.lnk"), exe1 = Path.Combine(dir, "bir", "Tiktik.exe"), exe2 = Path.Combine(dir, "iki ğ", "Tiktik.exe"); foreach(var x in new[]{ exe1, exe2 }){ Directory.CreateDirectory(Path.GetDirectoryName(x)); File.WriteAllText(x, ""); }
+        Func<string> hedef = () => { dynamic kb = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")); return (string)kb.CreateShortcut(lnk).TargetPath; };
+        Widget.AcilisOnar(lnk, exe1); De("ayar kapaliyken kisayol olusturmaz", !File.Exists(lnk));
+        typeof(Widget).GetMethod("KisayolYaz", F).Invoke(null, new object[]{ lnk, exe1 }); Widget.AcilisOnar(lnk, exe2); De("gosterdigi dosya duruyorsa dokunmaz", hedef() == exe1);
+        File.Delete(exe1); Widget.AcilisOnar(lnk, exe2); De("program tasinmissa yeni yerini gosterir", hedef() == exe2);
 
         // Liste görüntüsü
         var pw = (Window)G(w, "pencere"); C(w, "AcKapa", true, false); Bekle(0.3); Cek(pw, "liste");
