@@ -2,6 +2,8 @@
 
 A tiny pixel friend that lives on your Windows desktop and keeps your to-do list.
 
+**[Download for Windows](https://github.com/MehmtAkif/tiktik/releases/latest/download/Tiktik.zip)** · free, English and Turkish · [how to install](#install)
+
 ![Adding a task with a time, then ticking off three tasks while Tiktik waters a tree into bloom](images/tasks.gif)
 
 Click Tiktik and your list opens. Tick everything off and the list folds back into Tiktik.
@@ -80,7 +82,7 @@ It draws with the processor only, so your graphics card stays free. It uses abou
 
 You need Windows 10 or 11. There is nothing else to install. It has been tested on Windows 11 only.
 
-1. Download `Tiktik.zip` from Releases and unzip it.
+1. Download [`Tiktik.zip`](https://github.com/MehmtAkif/tiktik/releases/latest/download/Tiktik.zip) and unzip it.
 2. Open `Tiktik.exe`. A short intro shows you around.
 
 Windows may say it does not know the publisher, because the program is not signed. Choose "More info", then "Run anyway". If Smart App Control is on in Windows 11, it may block unsigned programs completely. If you would rather build it yourself, download the source and double-click `derle.bat`; it uses the compiler that comes with Windows.
