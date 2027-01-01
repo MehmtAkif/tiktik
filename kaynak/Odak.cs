@@ -138,7 +138,7 @@ public partial class Tiktik
         if (yaziBitis > 0 || hal == Hal.Tutulu) return true;
         yazi.Text = (OdakDurdu ? Dil.T("Ara ", "Paused ") : "") + OdakPenceresi.SureYazisi(OdakKalan);
         yazi.FontSize = 16;
-        balonYazi.Visibility = Caliyor ? Visibility.Collapsed : Visibility.Visible;
+        balonYazi.Visibility = BalonluHal ? Visibility.Collapsed : Visibility.Visible;
         return true;
     }
 

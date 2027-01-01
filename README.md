@@ -28,7 +28,7 @@ Click Tiktik and your list opens. Tick everything off and the list folds back in
 - Reads a book on days with a "study" task.
 - Reminds you to stretch, and to drink water if "drink water" is on your list.
 
-A new outfit every day, or pick one yourself: right-click Tiktik and open the Wardrobe. There are 13 outfits and eight colors:
+A new outfit every day, or pick one yourself: right-click Tiktik and open the Wardrobe. There are 13 outfits to start with, eight more to [unlock in the garden](#outfits-from-the-garden), and eight colors:
 
 <img src="images/outfits.gif" width="200" alt="Tiktik in different outfits and colors">
 
@@ -55,6 +55,12 @@ While you work, Tiktik sits at its desk and writes with the time left above its 
 Every day has one plant. Finish a task and it sprouts, finish half and it flowers, finish them all and it becomes a tree. A day without finished tasks is just bare soil; nothing wilts. When the plant grows, Tiktik waters it on your desktop for a few seconds.
 
 Each month is a new garden, and the plants change with the season. Right-click Tiktik and open the Garden to see it, and use the arrows to look back.
+
+### Outfits from the garden
+
+<img src="images/wardrobe.png" width="340" alt="The wardrobe, with two outfits unlocked by the garden and the next ones as shadows">
+
+As your garden grows, Tiktik finds new outfits: a ladybug after 3 plants, then a mushroom hat, a straw hat and more, up to a cherry tree after 90. The wardrobe shows the next ones as shadows. When one opens, Tiktik tries it on and asks if you want to keep it. An outfit you have unlocked stays yours.
 
 ## A postcard every Sunday
 

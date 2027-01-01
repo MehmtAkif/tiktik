@@ -91,7 +91,7 @@ public static class HaftaTesti
         Tiktik.DenemeSaati = () => an;
         string veri = Path.Combine(dir, "veri");
         Directory.CreateDirectory(veri);
-        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"kiyafet\":\"Noel şapkası\",\"tiktikRengi\":\"lila\",\"karakter\":\"kulakli\"}");
+        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"kostumBitki\":99,\"dil\":\"tr\",\"kiyafet\":\"Noel şapkası\",\"tiktikRengi\":\"lila\",\"karakter\":\"kulakli\"}");
         File.WriteAllText(Path.Combine(veri, "gorevler.json"), "{\"gorevler\":[" + string.Join(",", Enumerable.Range(1, 4).Select(i => "{\"metin\":\"is" + i + "\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-03\"}")) + "]}");
         File.WriteAllText(Path.Combine(veri, "bahce.json"), "{\"2026-12-28\":[7,7,3],\"2026-12-29\":[3,6,2],\"2026-12-30\":[0,5,0],\"2026-12-31\":[6,9,2],\"2027-01-01\":[3,6,2],\"2027-01-02\":[5,5,3],\"2027-01-03\":[0,4,0]}");
         var w = new Widget(veri);

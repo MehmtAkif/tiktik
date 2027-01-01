@@ -115,7 +115,7 @@ public static class GardiropTesti
         Yaz((FrameworkElement)gw.Content, 2, "gardirop-koyu");
         De("15 secenek, surpriz secili", Bul<RadioButton>((Visual)gw.Content).Count() == 15 && rb("Sürpriz").IsChecked == true);
         De("gozluk anahtari yok", !Bul<CheckBox>((Visual)gw.Content).Any());
-        foreach(var k in Kiyafet.Hepsi)
+        foreach(var k in Kiyafet.Hepsi.Where(q => q.Bitki == 0))
         {
             rb(k.Ad).IsChecked = true;
             Bekle(0.05);

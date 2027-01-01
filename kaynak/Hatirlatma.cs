@@ -1,4 +1,4 @@
-// Saati gelen iş: Tiktik elindeki zili sallar, üstünde "Tamam" ve "10 dk sonra" düğmeli balon açılır. Tam ekranda susar, çıkınca söyler.
+﻿// Saati gelen iş: Tiktik elindeki zili sallar, üstünde "Tamam" ve "10 dk sonra" düğmeli balon açılır. Tam ekranda susar, çıkınca söyler.
 using System;
 using System.Windows;
 using System.Windows.Automation;
@@ -84,27 +84,34 @@ public partial class Tiktik
     void ZilBalonAc()
     {
         if (zilBalonu != null || zilBas == null) return;
+        zilBalonu = BalonAc(zilBas, zilIs, zilEk, ZilDugme(Dil.T("Tamam", "OK"), true, widget.ZilTamam),
+            ZilDugme(Dil.T("10 dk sonra", "In 10 min"), false, delegate { if (widget.ZilErtele()) Soyle(Dil.T("10 dakika sonra\nyine söylerim", "I'll tell you again\nin 10 minutes"), 3); }));
+    }
+
+    /// Başlıklı ve düğmeli balon; yeni kostüm haberi de bunu kullanır.
+    Window BalonAc(string baslik, string metin, string ekYazi, params Button[] dugmeler)
+    {
         var ic = new StackPanel();
-        var bas = Widget.Yazi(zilBas, 21, "Yazi", new Thickness(0)); bas.FontFamily = new FontFamily("Georgia"); bas.TextAlignment = TextAlignment.Center;
-        var is_ = Widget.Yazi(zilIs, 14, "Yazi", new Thickness(0, 2, 0, 0)); is_.TextAlignment = TextAlignment.Center; is_.MaxHeight = 40; is_.TextTrimming = TextTrimming.CharacterEllipsis;
+        var bas = Widget.Yazi(baslik, 21, "Yazi", new Thickness(0)); bas.FontFamily = new FontFamily("Georgia"); bas.TextAlignment = TextAlignment.Center;
+        var is_ = Widget.Yazi(metin, 14, "Yazi", new Thickness(0, 2, 0, 0)); is_.TextAlignment = TextAlignment.Center; is_.MaxHeight = 40; is_.TextTrimming = TextTrimming.CharacterEllipsis;
         ic.Children.Add(bas); ic.Children.Add(is_);
-        if (zilEk != null) { var ek = Widget.Yazi(zilEk, 12, "Soluk", new Thickness(0, 2, 0, 0)); ek.TextAlignment = TextAlignment.Center; ic.Children.Add(ek); }
+        if (ekYazi != null) { var ek = Widget.Yazi(ekYazi, 12, "Soluk", new Thickness(0, 2, 0, 0)); ek.TextAlignment = TextAlignment.Center; ic.Children.Add(ek); }
         var sira = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0) };
-        sira.Children.Add(ZilDugme(Dil.T("Tamam", "OK"), true, widget.ZilTamam));
-        sira.Children.Add(ZilDugme(Dil.T("10 dk sonra", "In 10 min"), false, delegate { if (widget.ZilErtele()) Soyle(Dil.T("10 dakika sonra\nyine söylerim", "I'll tell you again\nin 10 minutes"), 3); }));
+        foreach (var d in dugmeler) sira.Children.Add(d);
         ic.Children.Add(sira);
 
         var kutu = new Border { CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Padding = new Thickness(15, 9, 15, 12), Child = ic, MaxWidth = 260, Margin = new Thickness(8) };
         kutu.SetResourceReference(Border.BackgroundProperty, "Zemin"); kutu.SetResourceReference(Border.BorderBrushProperty, "Cizgi");
-        var w = zilBalonu = new Window { Title = "Tiktik", WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false, Topmost = true, AllowsTransparency = true,
+        var w = new Window { Title = "Tiktik", WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false, Topmost = true, AllowsTransparency = true,
             Background = Brushes.Transparent, SizeToContent = SizeToContent.WidthAndHeight, WindowStartupLocation = WindowStartupLocation.Manual, Content = kutu, FontFamily = new FontFamily("Segoe UI"),
             Left = -4000, Top = 0, UseLayoutRounding = true, SnapsToDevicePixels = true };
         TextOptions.SetTextFormattingMode(w, TextFormattingMode.Display);
-        AutomationProperties.SetName(w, zilBas + " " + zilIs);
+        AutomationProperties.SetName(w, baslik + " " + metin);
         w.SourceInitialized += delegate { Widget.OdakAlma(w); };    // düğmesine basınca yazdığın pencere arkaya düşmesin
         w.SizeChanged += delegate { ZilBalonYeri(w); };
         w.Show();
         ZilBalonYeri(w);
+        return w;
     }
 
     Button ZilDugme(string ad, bool secili, Action is_)

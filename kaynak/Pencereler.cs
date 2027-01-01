@@ -212,26 +212,79 @@ public class Gardirop : Pencerecik
         string grup = Guid.NewGuid().ToString();
         Ekle(raf, grup, "", Dil.T("Sürpriz", "Surprise"), Dil.T("Her gün başka bir kıyafet", "A different outfit every day"));
         Ekle(raf, grup, "yok", null, null);
-        foreach (var k in Kiyafet.Hepsi) Ekle(raf, grup, k.Ad, null, null);
+        foreach (var k in Kiyafet.Hepsi.Where(x => x.Bitki == 0)) Ekle(raf, grup, k.Ad, null, null);
+        icerik.Children.Add(raf);
+        BahceRafi(grup);
+    }
+
+    /// Bahçeyle açılan kostümler: açılanlar seçilir, gelecekler gölge durur.
+    void BahceRafi(string grup)
+    {
+        int n = widget.Bahcesi.Sayi();
+        var hepsi = Kiyafet.Hepsi.Where(k => k.Bitki > 0).ToList();
+        var sirada = hepsi.FirstOrDefault(k => !widget.KostumAcik(k));
+        var cizgi = new Border { Height = 1, Margin = new Thickness(8, 8, 8, 0) }; cizgi.SetResourceReference(Border.BackgroundProperty, "Cizgi");
+        icerik.Children.Add(cizgi);
+
+        var bas = new DockPanel { Margin = new Thickness(8, 11, 8, 0) };
+        var sayi = Widget.Yazi(n + Dil.T(" bitki", n == 1 ? " plant" : " plants"), 12.5, "Soluk", new Thickness(0)); sayi.VerticalAlignment = VerticalAlignment.Bottom;
+        DockPanel.SetDock(sayi, Dock.Right);
+        bas.Children.Add(sayi); bas.Children.Add(Widget.Yazi(Dil.T("Bahçenden", "From your garden"), 14.5, "Yazi", new Thickness(0)));
+        icerik.Children.Add(bas);
+
+        string aciklama = Dil.T("Hepsi açıldı, bahçen çok güzel oldu.", "All unlocked. Your garden looks lovely.");
+        if (sirada != null)
+        {
+            int once = hepsi.Where(k => k.Bitki < sirada.Bitki).Select(k => k.Bitki).DefaultIfEmpty(0).Last(), kalan = sirada.Bitki - n;
+            double oran = Math.Max(0, Math.Min(1, (double)(n - once) / (sirada.Bitki - once)));
+            var dolu = new Border { CornerRadius = new CornerRadius(3), Background = new SolidColorBrush(Color.FromRgb(0x6A, 0x9A, 0x5B)) };
+            var cubuk = new Grid();
+            cubuk.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(oran, GridUnitType.Star) });
+            cubuk.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - oran, GridUnitType.Star) });
+            cubuk.Children.Add(dolu);
+            var yol = new Border { Height = 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(8, 8, 8, 0), Child = cubuk };
+            yol.SetResourceReference(Border.BackgroundProperty, "Ustunde");
+            icerik.Children.Add(yol);
+            aciklama = Dil.T(kalan + " bitki sonra " + sirada.Gorunen + ". İş bitirdiğin her gün bir bitki çıkar.",
+                sirada.Gorunen + " in " + kalan + (kalan == 1 ? " plant" : " plants") + ". Every day you finish a task grows one.");
+        }
+        icerik.Children.Add(Widget.Yazi(aciklama, 12, "Soluk", new Thickness(8, 6, 8, 6)));
+
+        var raf = new WrapPanel { Width = 410, HorizontalAlignment = HorizontalAlignment.Center };
+        foreach (var k in hepsi) if (widget.KostumAcik(k)) Ekle(raf, grup, k.Ad, null, null); else raf.Children.Add(Kapali(k));
         icerik.Children.Add(raf);
     }
 
-    void Ekle(Panel raf, string grup, string deger, string yazi, string ipucu)
+    FrameworkElement Kapali(Kiyafet k)
     {
-        var a = widget.Ayar;
-        var k = Kiyafet.Giyilen(new Ayar { kiyafet = deger }, Widget.Bugun());
-        if (yazi == null) yazi = k.Gorunen;
+        string yazi = k.Bitki + Dil.T(" bitki", " plants");
+        var b = new Border { Width = 82, Height = 102, Padding = new Thickness(3, 6, 3, 6), Background = Brushes.Transparent, Child = Kutucuk(Tiktik.Golge(widget.Ayar, k), yazi),
+            ToolTip = Dil.T("Bahçende " + k.Bitki + " bitki olunca açılır", "Opens when your garden has " + k.Bitki + " plants") };
+        AutomationProperties.SetName(b, yazi);
+        return b;
+    }
+
+    /// Kostümün resmi ve altındaki yazı.
+    static StackPanel Kutucuk(Canvas t, string yazi)
+    {
         var c = new Canvas { Width = 48, Height = 50 };
         RenderOptions.SetEdgeMode(c, EdgeMode.Aliased);
-        var t = Tiktik.Resim(a, k, "", 4, 4);
         t.RenderTransform = new ScaleTransform(3, 3); Canvas.SetTop(t, 19);
         c.Children.Add(t);
         var y = Widget.Yazi(yazi, 11, "Soluk", new Thickness(0, 5, 0, 0));
         y.TextAlignment = TextAlignment.Center;
         // beyaz şapkalar açık temada, koyular koyu temada kaybolmasın diye orta ton zemin
-        var zemin = new Border { Background = new SolidColorBrush(Color.FromRgb(0x33, 0x47, 0x5B)), CornerRadius = new CornerRadius(8), Padding = new Thickness(11, 3, 11, 5), Child = c };
+        var zemin = new Border { Background = new SolidColorBrush(Color.FromRgb(0x33, 0x47, 0x5B)), CornerRadius = new CornerRadius(8), Padding = new Thickness(11, 3, 11, 5), HorizontalAlignment = HorizontalAlignment.Center, Child = c };
         var ic = new StackPanel(); ic.Children.Add(zemin); ic.Children.Add(y);
-        var d = new RadioButton { GroupName = grup, Content = ic, IsChecked = (a.kiyafet ?? "") == deger, ToolTip = ipucu };
+        return ic;
+    }
+
+    void Ekle(Panel raf, string grup, string deger, string yazi, string ipucu)
+    {
+        var a = widget.Ayar;
+        var k = Kiyafet.Giyilen(new Ayar { kiyafet = deger }, Widget.Bugun(), widget.Bahcesi);
+        if (yazi == null) yazi = k.Gorunen;
+        var d = new RadioButton { GroupName = grup, Content = Kutucuk(Tiktik.Resim(a, k, "", 4, 4), yazi), IsChecked = (a.kiyafet ?? "") == deger, ToolTip = ipucu };
         d.SetResourceReference(FrameworkElement.StyleProperty, "KiyafetSec");
         AutomationProperties.SetName(d, yazi);
         d.Checked += delegate { a.kiyafet = deger; widget.TiktikGorunusu(); };
@@ -349,7 +402,7 @@ public class Tanitim : Pencerecik
 
     void SahneCiz(Canvas c, string esya, double solKolY, double sagKolY, string[] yaninda)
     {
-        Koy(c, Tiktik.Resim(widget.Ayar, Kiyafet.Giyilen(widget.Ayar, Widget.Bugun()), esya, solKolY, sagKolY), 200 - 8 * 6, 116 - 10 * 6, 6);
+        Koy(c, Tiktik.Resim(widget.Ayar, Kiyafet.Giyilen(widget.Ayar, Widget.Bugun(), widget.Bahcesi), esya, solKolY, sagKolY), 200 - 8 * 6, 116 - 10 * 6, 6);
         if (yaninda != null)
         {
             foreach (var p in new[] { new[] { 96, 44, 3 }, new[] { 286, 30, 4 }, new[] { 322, 72, 3 } })

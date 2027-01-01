@@ -15,7 +15,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
-public enum Hal { Dur, Yuru, Kurcala, Kartopu, Otur, Su, Kitap, Esne, Uyu, Uyan, ElSalla, Kutla, Balon, Havada, Tutulu, Sersem, Dans, Sevil, Odak, Cay, Top, Sula, Zarf, Hatirlat }
+public enum Hal { Dur, Yuru, Kurcala, Kartopu, Otur, Su, Kitap, Esne, Uyu, Uyan, ElSalla, Kutla, Balon, Havada, Tutulu, Sersem, Dans, Sevil, Odak, Cay, Top, Sula, Zarf, Hatirlat, Kostum }
 
 public partial class Tiktik
 {
@@ -156,6 +156,18 @@ public partial class Tiktik
         return c;
     }
 
+    /// Gardıropta henüz açılmamış kostüm: gövdesi soluk, kostümü gölge.
+    internal static Canvas Golge(Ayar ayar, Kiyafet kiyafet)
+    {
+        Canvas c = new Canvas(), k = new Canvas();
+        var p = GovdeKur(c, k, new Canvas());
+        Giydir(p, k, ayar, kiyafet);
+        Brush soluk = Firca("#566B80"), koyu = Firca("#1D2833");
+        for (int i = 0; i < p.Length; i++) p[i].Fill = i == 4 || i == 5 ? koyu : soluk;
+        foreach (Rectangle r in k.Children) r.Fill = koyu;
+        return c;
+    }
+
     /// Hızlı ekleme kutusunun üstünde oturan kopyası, o günkü kıyafetiyle. poz(göz x, göz y, sevinç)
     internal Canvas Kukla(out Action<double, double, bool> poz)
     {
@@ -172,7 +184,7 @@ public partial class Tiktik
     }
 
     /// Kutunun üstündeyken masaüstünde ikinci bir Tiktik görünmesin.
-    internal void Sakla(bool sakla) { if (sakla) ZilBalonKapat(); ((UIElement)pencere.Content).Visibility = sakla && hal != Hal.Tutulu ? Visibility.Hidden : Visibility.Visible; }
+    internal void Sakla(bool sakla) { if (sakla) { ZilBalonKapat(); KostumBalonKapat(); } ((UIElement)pencere.Content).Visibility = sakla && hal != Hal.Tutulu ? Visibility.Hidden : Visibility.Visible; }
 
     // ---------- dışarıdan çağrılanlar ----------
 
@@ -192,8 +204,8 @@ public partial class Tiktik
         YilbasiBak();
     }
 
-    public void Kapat() { bitti = true; zilNobet.Stop(); ZilBalonKapat(); Hizlan(0); cekmeBak.Stop(); odakSaat.Stop(); tekTik.Stop(); muzikBak.Stop(); yilbasi.Stop(); Ses.Birak(); if (fisek != null) fisek.Kapat(); if (kartopu != null) kartopu.Kapat(); pencere.Close(); }
-    public void Giyin() { partide = PartiZamani(Simdi()); giydigi = Kiyafet.Giyilen(widget.Ayar, partide ? new DateTime(2027, 1, 1) : Widget.Bugun()); Giydir(parca, kiyafet, widget.Ayar, giydigi); Poz(); }
+    public void Kapat() { bitti = true; zilNobet.Stop(); ZilBalonKapat(); KostumBalonKapat(); Hizlan(0); cekmeBak.Stop(); odakSaat.Stop(); tekTik.Stop(); muzikBak.Stop(); yilbasi.Stop(); Ses.Birak(); if (fisek != null) fisek.Kapat(); if (kartopu != null) kartopu.Kapat(); pencere.Close(); }
+    public void Giyin() { partide = PartiZamani(Simdi()); giydigi = denenen ?? Kiyafet.Giyilen(widget.Ayar, partide ? new DateTime(2027, 1, 1) : Widget.Bugun(), widget.Bahcesi); Giydir(parca, kiyafet, widget.Ayar, giydigi); Poz(); }
     public void Ipucu(string s)
     {
         var tut = (FrameworkElement)((Grid)pencere.Content).Children[0];
@@ -249,7 +261,7 @@ public partial class Tiktik
 
     void Basla(Hal h, double s)
     {
-        if (h == Hal.Dur && (ZileGec() || OdagaGec() || SulamayaGec() || ZarfaGec())) return; // odaktayken her işten sonra masasına döner
+        if (h == Hal.Dur && (ZileGec() || OdagaGec() || SulamayaGec() || KostumeGec() || ZarfaGec())) return; // odaktayken her işten sonra masasına döner
         hal = h; sure = s; gecen = 0; kare = -1;
         if (h != Hal.Havada && h != Hal.Tutulu) { aci = acisal = 0; }
         Poz(); Tasi();
@@ -279,6 +291,7 @@ public partial class Tiktik
         if (an - bakisAn > 0.19) { bakisAn = an; kapali = Widget.TamEkranVar() || !Gorunuyor(); }
         if (kapali)
         {
+            if (hal == Hal.Kostum && Widget.TamEkranVar()) { Basla(Hal.Dur, 2); return; } // tam ekranda araya girmez, çıkınca yine gösterir
             if (kapaliAn < 0) { kapaliAn = an; if (hal == Hal.Yuru) { yon = -yon; hedefX = x + yon * 260; } }
             if (hal != Hal.Yuru || an - kapaliAn > 5) { if (aralik < 1000) Hizlan(1000); return; }
         }
@@ -297,6 +310,7 @@ public partial class Tiktik
             case Hal.Balon: BalonlaCik(dt); break;
             case Hal.Dans: DansEt(dt); break;
             case Hal.Zarf: ZarfBekle(uzun); break;
+            case Hal.Kostum: KostumBekle(uzun); if (hal != Hal.Kostum) return; break;
             case Hal.Sevil: if (gecen > (kare + 1) * 0.2 && gecen < 1.7) { kare++; Ucur(-22 + zar.Next(45), -34, ".K.K.", "KKKKK", "KKKKK", ".KKK.", "..K.."); } break;
             case Hal.Kartopu: if (kare < 1 && gecen > 0.55) { kare = 1; KartopuAt(); } break;
         }
@@ -321,7 +335,7 @@ public partial class Tiktik
     {
         double an = An();
         int s = DateTime.Now.Hour;
-        if (ZileGec() || OdagaGec() || ZarfaGec()) return;
+        if (ZileGec() || OdagaGec() || KostumeGec() || ZarfaGec()) return;
         if (!widget.Dolassin) { Basla(Hal.Dur, 6); return; }
 
         // Bir saatten uzun aralıksız oturunca
@@ -782,7 +796,7 @@ public partial class Tiktik
 
     // ---------- çizim ----------
 
-    void Soyle(string s, double sn) { yazi.Text = s; yazi.FontSize = 12; balonYazi.Visibility = Caliyor ? Visibility.Collapsed : Visibility.Visible; yaziBitis = An() + sn; }
+    void Soyle(string s, double sn) { yazi.Text = s; yazi.FontSize = 12; balonYazi.Visibility = BalonluHal ? Visibility.Collapsed : Visibility.Visible; yaziBitis = An() + sn; }
 
     void Poz()
     {
@@ -889,6 +903,7 @@ public partial class Tiktik
                 Smg zf = Fare(); gozX = (zf.x / olcek - x) * yon < -40 ? -1 : 1;
                 if (t % 5 > 4.7) { gozH = 0.5; gozY = 3; }
                 break;
+            case Hal.Kostum: KostumPoz(t, ref sky, ref say, ref kaydir, ref gozX); break;
             case Hal.Hatirlat: ZilPoz(t, ref e, ref say, ref kaydir, ref gozX); break;
             case Hal.Balon:
                 e = "balon"; sax = 9; say = -2; sah = 3; skx = 5; sky = -2; skh = 3; gozX = 1;
@@ -912,6 +927,7 @@ public partial class Tiktik
         if (hal != Hal.Sula) BitkiGizle();
         if (hal != Hal.Zarf) ZarfYazisiKalk();
         if (hal != Hal.Hatirlat && zilBalonu != null) ZildenCik();
+        if (hal != Hal.Kostum && denenen != null) KostumdenCik();
         Koy(solKol, skx, sky, 2, skh); Koy(sagKol, sax, say, 2, sah);
         Koy(solGoz, 4 + gozX, gozY, 1, gozH); Koy(sagGoz, 11 + gozX, gozY, 1, gozH);
         solGoz.Visibility = sagGoz.Visibility = gozGizle ? Visibility.Hidden : Visibility.Visible;

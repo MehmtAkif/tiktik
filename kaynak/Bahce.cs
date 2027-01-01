@@ -38,6 +38,13 @@ public class Bahce
     public DateTime? Ilk { get { return gunler.Count == 0 ? (DateTime?)null : Oku(gunler.Keys.First()); } }
     public Gun Al(DateTime g) { Gun x; return gunler.TryGetValue(Widget.Anahtar(g), out x) ? x : null; }
 
+    /// Bitki çıkan günlerin sayısı; gün verilirse yalnız ondan öncekiler.
+    public int Sayi(DateTime? once = null)
+    {
+        string a = once.HasValue ? Widget.Anahtar(once.Value) : null;
+        return gunler.Count(k => k.Value.Asama > 0 && (a == null || string.CompareOrdinal(k.Key, a) < 0));
+    }
+
     internal static int Asama(int biten, int toplam) { return biten <= 0 ? 0 : biten >= toplam ? 3 : biten * 2 >= toplam ? 2 : 1; }
 
     /// Bugünün sayısını yazar. Bitki yalnız tik geri alınınca küçülür; yeni iş eklemek ya da biten işi silmek küçültmez.

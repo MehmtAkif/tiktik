@@ -74,7 +74,7 @@ public static class RenkTesti
     }
     static void Kart(Ayar a, string ad, Color z)
     {
-        var c = new Canvas{ Width = 5*170, Height = 3*170};
+        var c = new Canvas{ Width = 5*170, Height = 5*170};
         RenderOptions.SetEdgeMode(c, EdgeMode.Aliased);
         int n = 0;
         foreach(var k in Kiyafet.Hepsi)
@@ -90,9 +90,9 @@ public static class RenkTesti
             c.Children.Add(y);
             n++;
         }
-        c.Measure(new Size(850, 510));
-        c.Arrange(new Rect(0, 0, 850, 510));
-        Yaz(c, 850, 510, 1.4, ad, z);
+        c.Measure(new Size(850, 850));
+        c.Arrange(new Rect(0, 0, 850, 850));
+        Yaz(c, 850, 850, 1.4, ad, z);
     }
     [STAThread] public static void Main(string[] a)
     {
