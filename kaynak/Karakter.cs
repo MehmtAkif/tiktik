@@ -1,5 +1,5 @@
-// Tiktik'in görünüşü: rengi ve kulakları. Gövdenin ölçüsü değişmediği için hareketler ve kıyafetler ortaktır.
-public static partial class Karakter
+// Tiktik'in seçilebilen renkleri.
+public static class Karakter
 {
     /// Ayarlardaki renkler: anahtar, renk kodu, Türkçe ad, İngilizce ad. İlki başlangıç rengidir.
     public static readonly string[][] Renkler =
@@ -14,18 +14,7 @@ public static partial class Karakter
         new[] { "kiraz", "#D65A5F", "Kiraz", "Cherry" },
     };
 
-    /// İsteğe bağlı ikinci görünüş: bu işlevi dolduran ayrı bir dosya varsa ayarlarda seçilir.
-    static partial void EskiBak(ref string renk);
-    static string EskiRenk { get { string r = null; EskiBak(ref r); return r; } }
-    public static bool EskiVar { get { return EskiRenk != null; } }
-
-    public static bool Kulakli(Ayar a) { return !EskiVar || a.karakter == "kulakli"; }
-
-    public static string Renk(Ayar a)
-    {
-        if (!Kulakli(a)) return EskiRenk;
-        return Secili(a)[1];
-    }
+    public static string Renk(Ayar a) { return Secili(a)[1]; }
 
     public static string[] Secili(Ayar a)
     {

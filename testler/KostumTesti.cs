@@ -102,7 +102,7 @@ public static class KostumTesti
     static void Calis()
     {
         string veri = Path.Combine(dir, "veri"), ayarYolu = Path.Combine(veri, "ayarlar.json"); Directory.CreateDirectory(veri); dosya = Path.Combine(veri, "gorevler.json");
-        File.WriteAllText(ayarYolu, "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"Bere\",\"karakter\":\"kulakli\",\"dolassin\":false,\"sonKart\":\"2027-02-08\"}");
+        File.WriteAllText(ayarYolu, "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"Bere\",\"dolassin\":false,\"sonKart\":\"2027-02-08\"}");
         File.WriteAllText(dosya, "{\"gorevler\":[" + string.Join(",", Enumerable.Range(1, 3).Select(i => "{\"id\":\"i"+i+"\",\"metin\":\"is"+i+"\",\"tekrar\":\"yok\",\"tarih\":\"2027-02-15\"}")) + "]}");
         File.WriteAllText(Path.Combine(veri, "bahce.json"), "{\"2027-02-08\":[0,3,0]," + string.Join(",", Enumerable.Range(9, 6).Select(i => "\"2027-02-"+i.ToString("00")+"\":[1,3,1]")) + "}");
 

@@ -94,7 +94,7 @@ public static class GardiropTesti
         if(Directory.Exists(b)) Directory.Delete(b, true);
         Directory.CreateDirectory(b);
         string ay = System.IO.Path.Combine(b, "ayarlar.json");
-        File.WriteAllText(ay, "{\"gozlukGunu\":\"2026-12-29\",\"gozlukTak\":true,\"dil\":\"tr\",\"gorunum\":\"koyu\",\"karakter\":\"kulakli\",\"dans\":false,\"hatirlat\":false,\"dolassin\":false}");
+        File.WriteAllText(ay, "{\"gozlukGunu\":\"2026-12-29\",\"gozlukTak\":true,\"dil\":\"tr\",\"gorunum\":\"koyu\",\"dans\":false,\"hatirlat\":false,\"dolassin\":false}");
         File.WriteAllText(System.IO.Path.Combine(b, "gorevler.json"), "{\"gorevler\":[{\"metin\":\"Ders\",\"not\":\"Sınav 29 Aralık\"}]}");
         var w = new Widget(b);
         w.Goster();

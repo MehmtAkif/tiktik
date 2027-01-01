@@ -1,4 +1,4 @@
-// Kısayolla iş ekleme: gün sözleri, kutu, kısayol, tam ekran ve kaydedememe.
+﻿// Kısayolla iş ekleme: gün sözleri, kutu, kısayol, tam ekran ve kaydedememe.
 // G: özel alanı okur, C: özel işlevi çağırır, De: sonucu yazar.
 using System;
 using System.IO;
@@ -128,7 +128,7 @@ public static class HizliTesti
 
         string veri = Path.Combine(dir, "veri"); Directory.CreateDirectory(veri);
         string dosya = Path.Combine(veri, "gorevler.json");
-        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\",\"karakter\":\"kulakli\"}");
+        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\"}");
         File.WriteAllText(dosya, "{\"gorevler\":[]}");
         var w = new Widget(veri); w.Goster(); Bekle(0.5);
         var tk = (Tiktik)G(w, "tiktik");

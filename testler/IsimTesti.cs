@@ -91,7 +91,7 @@ public static class IsimTesti
     {
         string b = Path.Combine(dir, "veri"); Directory.CreateDirectory(b);
         string ayarYolu = Path.Combine(b, "ayarlar.json");
-        File.WriteAllText(ayarYolu, "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"karakter\":\"kulakli\",\"kiyafet\":\"yok\",\"kostumBitki\":99,\"sonKart\":\"2026-12-28\"}");
+        File.WriteAllText(ayarYolu, "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\",\"kostumBitki\":99,\"sonKart\":\"2026-12-28\"}");
         File.WriteAllText(Path.Combine(b, "gorevler.json"), "{\"gorevler\":[{\"metin\":\"Bir\",\"tekrar\":\"hergun\"},{\"metin\":\"İki\",\"tekrar\":\"hergun\"}]}");
         File.WriteAllText(Path.Combine(b, "bahce.json"), "{\"2026-12-30\":[4,5,2]}");
         an = new DateTime(2027, 1, 4, 9, 0, 0);

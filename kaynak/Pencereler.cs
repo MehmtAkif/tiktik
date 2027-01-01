@@ -168,8 +168,6 @@ public abstract class Pencerecik
 
 public class AyarPenceresi : Pencerecik
 {
-    FrameworkElement renkSatiri;
-
     public AyarPenceresi(Widget w, Action kapandi) : base(w, kapandi) { }
 
     protected override void Doldur()
@@ -190,15 +188,7 @@ public class AyarPenceresi : Pencerecik
         var adi = Widget.Yazi(widget.Adi, 12, "Soluk", new Thickness(8, 12, 8, 3));
         icerik.Children.Add(adi);
         icerik.Children.Add(AdKutusu(Dil.T("Adı", "Name"), delegate { adi.Text = widget.Adi; }));
-        if (Karakter.EskiVar)
-            icerik.Children.Add(Secenekler(Dil.T("Görünüş", "Look"), Karakter.Kulakli(a) ? "kulakli" : "eski", delegate(string d)
-            {
-                a.karakter = d; widget.TiktikGorunusu();
-                renkSatiri.Visibility = d == "kulakli" ? Visibility.Visible : Visibility.Collapsed;
-            }, "eski", Dil.T("Eski", "Classic"), "kulakli", Dil.T("Kulaklı", "With ears")));
-        renkSatiri = TiktikRengi(Dil.T("Rengi", "Color"), null);
-        renkSatiri.Visibility = Karakter.Kulakli(a) ? Visibility.Visible : Visibility.Collapsed;
-        icerik.Children.Add(renkSatiri);
+        icerik.Children.Add(TiktikRengi(Dil.T("Rengi", "Color"), null));
         icerik.Children.Add(GezmeAnahtari(Dil.T("Gezsin", "Wander around")));
         icerik.Children.Add(DansAnahtari());
         icerik.Children.Add(Anahtar(Dil.T("Hatırlatma yapsın", "Give reminders"),
@@ -346,7 +336,8 @@ public class Tanitim : Pencerecik
             s.Children.Add(n);
             var d = DilSecenegi(); d.Margin = new Thickness(0, 8, 0, 0);
             s.Children.Add(d);
-            if (Karakter.Kulakli(widget.Ayar)) { var r = TiktikRengi(Dil.T("Rengim", "My color"), delegate { sahne(); }); r.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(r); }
+            var r = TiktikRengi(Dil.T("Rengim", "My color"), delegate { sahne(); }); r.Margin = new Thickness(0, 8, 0, 0);
+            s.Children.Add(r);
         }
         else if (sayfa == 1)
         {

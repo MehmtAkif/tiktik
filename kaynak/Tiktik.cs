@@ -135,13 +135,13 @@ public partial class Tiktik
     {
         var renk = Firca(Karakter.Renk(ayar));
         foreach (int i in new[] { 0, 1, 2, 3, 6, 7, 8, 9, 10 }) p[i].Fill = renk;
-        int boy = Karakter.Kulakli(ayar) ? k.KulakBoyu : 0;
+        int boy = k.KulakBoyu;
         for (int i = 8; i < 10; i++)
         {
             p[i].Visibility = boy > 0 ? Visibility.Visible : Visibility.Hidden;
             p[i].Height = boy; Canvas.SetTop(p[i], -boy);
         }
-        k.Giydir(kiyafet, Karakter.Kulakli(ayar));
+        k.Giydir(kiyafet);
     }
 
     /// Tanıtım için hareketsiz resim.

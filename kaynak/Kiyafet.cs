@@ -10,7 +10,7 @@ using System.Windows.Shapes;
 public class Kiyafet
 {
     public string Ad; public int X, Y; public string[] Satirlar;
-    public int KulakBoyu = 1; // kulaklı Tiktik'in kulağı bu kıyafetle kaç piksel uzun; 0 ise görünmez
+    public int KulakBoyu = 1; // kulağı bu kıyafetle kaç piksel uzun; 0 ise görünmez
     public int Bitki;         // bahçede kaç bitki olunca açılır; 0 ise hep açık
     Kiyafet(string ad, int x, int y, params string[] s) { Ad = ad; X = x; Y = y; Satirlar = s; }
 
@@ -42,12 +42,12 @@ public class Kiyafet
             "YYKYYMYY",
             "YYYYYYYY") { KulakBoyu = 2 },
         new Kiyafet("Sihirbaz şapkası", 2, -6,
-            "......LL....",
-            ".....LLL....",
-            "....LYLL....",
-            "....LLLLL...",
-            "...LLLYLL...",
-            ".LLLLLLLLLL.") { KulakBoyu = 3 },
+            "......VV....",
+            ".....VVV....",
+            "....VYVV....",
+            "....VVVVV...",
+            "...VVVYVV...",
+            ".VVVVVVVVVV.") { KulakBoyu = 3 },
         new Kiyafet("Kovboy şapkası", 1, -4,
             "....NN..NN....",
             "....NNNNNN....",
@@ -189,11 +189,10 @@ public class Kiyafet
         return k;
     }
 
-    /// Kulaklı Tiktik lila olabildiği için mor kumaş onda daha koyudur.
-    public void Giydir(Canvas c, bool koyuMor)
+    public void Giydir(Canvas c)
     {
         c.Children.Clear();
-        Ekle(c, X, Y, koyuMor ? Satirlar.Select(s => s.Replace('L', 'V')).ToArray() : Satirlar);
+        Ekle(c, X, Y, Satirlar);
     }
 
     /// Harflerle yazılmış piksel resmini verilen yere çizer.

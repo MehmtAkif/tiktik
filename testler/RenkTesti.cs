@@ -110,16 +110,13 @@ public static class RenkTesti
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         Tiktik.DenemeGorunur = true;
         Simgeler.Deneme = new List<Rect>();
-        bool eskiVar = Karakter.EskiVar;
-        Console.WriteLine("Eski.cs "+(eskiVar?"var":"yok"));
         var koyu = Color.FromRgb(38, 38, 36);
-        Kart(new Ayar{ karakter = "kulakli"}, "kostum-lila", koyu);
-        Kart(new Ayar{ karakter = "kulakli", tiktikRengi = "mavi"}, "kostum-mavi", Color.FromRgb(243, 241, 234));
-        if(eskiVar) Kart(new Ayar{ karakter = "eski"}, "kostum-eski", koyu);
+        Kart(new Ayar(), "kostum-lila", koyu);
+        Kart(new Ayar{ tiktikRengi = "mavi"}, "kostum-mavi", Color.FromRgb(243, 241, 234));
         string b = System.IO.Path.Combine(dir, "veri");
         if(Directory.Exists(b)) Directory.Delete(b, true);
         Directory.CreateDirectory(b);
-        File.WriteAllText(System.IO.Path.Combine(b, "ayarlar.json"), "{\"gorunum\":\"koyu\",\"dil\":\"tr\"}");
+        File.WriteAllText(System.IO.Path.Combine(b, "ayarlar.json"), "{\"gorunum\":\"koyu\",\"dil\":\"tr\",\"karakter\":\"eski\"}");
         File.WriteAllText(System.IO.Path.Combine(b, "gorevler.json"), "{\"gorevler\":[{\"metin\":\"Bir\"}]}");
         var w = new Widget(b);
         w.Goster();
@@ -127,20 +124,14 @@ public static class RenkTesti
         var t = (Tiktik)G(w, "tiktik");
         var p = (Rectangle[])G(t, "parca");
         Func<string> renk = () => ((SolidColorBrush)p[10].Fill).Color.ToString().Substring(3);
-        De("eski ayar dosyasi: "+(eskiVar?"eski gorunus korunur ":"kulakli lila ")+renk(), eskiVar?renk() == "D97757" && p[8].Visibility == Visibility.Hidden:renk() == "A99BE0" && p[8].Visibility == Visibility.Visible);
+        De("eski gorunus secili ayar dosyasi kulakli lila acilir: "+renk(), renk() == "A99BE0" && p[8].Visibility == Visibility.Visible);
         C(w, "AyarlarAc");
         Bekle(0.4);
         var ap = G(w, "ayarlar");
         var aw = (Window)G(ap, "pencere");
         Cek(ap, "ayar-1");
         Func<string, RadioButton> rb = s => Bul<RadioButton>((Visual)aw.Content).First(x => System.Windows.Automation.AutomationProperties.GetName(x).EndsWith(s));
-        De("gorunus secimi "+(eskiVar?"var":"yok"), Bul<RadioButton>((Visual)aw.Content).Any(x => System.Windows.Automation.AutomationProperties.GetName(x) == "Görünüş: Kulaklı") == eskiVar);
-        if(eskiVar)
-        {
-            De("eskide renkler gizli", !rb("Lila").IsVisible);
-            rb("Kulaklı").IsChecked = true;
-            Bekle(0.3);
-        }
+        De("gorunus secimi yok", !Bul<RadioButton>((Visual)aw.Content).Any(x => System.Windows.Automation.AutomationProperties.GetName(x).StartsWith("Görünüş")));
         De("kulakli lila: "+renk(), renk() == "A99BE0" && rb("Lila").IsVisible && rb("Lila").IsChecked == true && p.Where((x, i) => i != 4 && i != 5 && i<11).All(x => x.Fill == p[10].Fill || ((SolidColorBrush)x.Fill).Color == ((SolidColorBrush)p[10].Fill).Color));
         Cek(ap, "ayar-2");
         foreach(var r in Karakter.Renkler)
@@ -164,16 +155,7 @@ public static class RenkTesti
         w.DilDegisti();
         Bekle(0.3);
         var b2 = new Widget(b);
-        De("yeniden acinca hatirlar", b2.Ayar.tiktikRengi == "mavi" && (!eskiVar || b2.Ayar.karakter == "kulakli"));
-        if(eskiVar)
-        {
-            rb("Eski").IsChecked = true;
-            Bekle(0.3);
-            De("eskiye donus", renk() == "D97757" && p[8].Visibility == Visibility.Hidden && !rb("Lila").IsVisible);
-            rb("Kulaklı").IsChecked = true;
-            Bekle(0.2);
-            De("renk unutulmaz", renk() == "6FB3DD" && rb(": Gök mavisi").IsChecked == true);
-        }
+        De("yeniden acinca hatirlar", b2.Ayar.tiktikRengi == "mavi");
         rb(": Lila").IsChecked = true;
         aw.Close();
         Bekle(0.3);

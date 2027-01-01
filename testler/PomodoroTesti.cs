@@ -77,7 +77,7 @@ public static class PomodoroTesti
     static void Calis()
     {
         string veri = Path.Combine(dir, "veri"); Directory.CreateDirectory(veri);
-        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\",\"karakter\":\"kulakli\",\"dolassin\":false}");
+        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\",\"dolassin\":false}");
         File.WriteAllText(Path.Combine(veri, "gorevler.json"), "{\"gorevler\":[{\"id\":\"a\",\"metin\":\"Su iç\",\"tekrar\":\"hergun\"},{\"id\":\"b\",\"metin\":\"Fizik çalış\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-05\"},{\"id\":\"c\",\"metin\":\"Çok uzun adı olan bir ödevin bütün sorularını baştan sona çöz ve kontrol et\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-05\"}]}");
         var w = new Widget(veri); w.Goster(); Bekle(0.5);
         var ay = w.Ayar; var t = w.Maskot;

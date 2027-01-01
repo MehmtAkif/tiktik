@@ -1,4 +1,4 @@
-// Bahçe: günlük kayıt, aşamalar, eski günlerin doldurulması, aylar, pencere ve bozuk dosya.
+﻿// Bahçe: günlük kayıt, aşamalar, eski günlerin doldurulması, aylar, pencere ve bozuk dosya.
 // G: özel alanı okur, C: özel işlevi çağırır, De: sonucu yazar.
 using System;
 using System.IO;
@@ -87,7 +87,7 @@ public static class BahceTesti
         Tiktik.DenemeSaati = () => an;
         string veri = Path.Combine(dir, "veri"); Directory.CreateDirectory(veri);
         string yol = Path.Combine(veri, "bahce.json"), liste = Path.Combine(veri, "gorevler.json");
-        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"Noel şapkası\",\"karakter\":\"kulakli\"}");
+        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"Noel şapkası\"}");
         File.WriteAllText(liste, "{\"gorevler\":[{\"metin\":\"Su\",\"tekrar\":\"hergun\",\"bitenler\":[\"2026-12-28\",\"2026-12-29\"]},{\"metin\":\"Spor\",\"tekrar\":\"haftalik\",\"gunler\":[2],\"bitenler\":[]},{\"metin\":\"Odev\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-28\",\"bitenler\":[\"2026-12-30\"]},{\"metin\":\"Kalan\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-30\"},{\"metin\":\"Bugunku\",\"tekrar\":\"yok\",\"tarih\":\"2026-12-31\"}]}");
         var w = new Widget(veri); w.Goster(); Bekle(0.4);
         var b = (Bahce)G(w, "bahce");

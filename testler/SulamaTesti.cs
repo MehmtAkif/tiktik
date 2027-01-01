@@ -1,4 +1,4 @@
-// Sulama: bitki büyüyünce Tiktik masaüstünde sular; diğer tiklerde yalnız sevinir.
+﻿// Sulama: bitki büyüyünce Tiktik masaüstünde sular; diğer tiklerde yalnız sevinir.
 // G: özel alanı okur, S: yazar, C: özel işlevi çağırır, De: sonucu yazar.
 using System;
 using System.IO;
@@ -90,7 +90,7 @@ public static class SulamaTesti
         Tiktik.DenemeSaati = () => an;
         string veri = Path.Combine(dir, "veri");
         Directory.CreateDirectory(veri);
-        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"kiyafet\":\"Noel şapkası\",\"tiktikRengi\":\"lila\",\"karakter\":\"kulakli\"}");
+        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"kiyafet\":\"Noel şapkası\",\"tiktikRengi\":\"lila\"}");
         File.WriteAllText(Path.Combine(veri, "gorevler.json"), "{\"gorevler\":[" + string.Join(",", Enumerable.Range(1, 6).Select(i => "{\"metin\":\"is" + i + "\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-05\"}")) + "]}");
         var w = new Widget(veri);
         w.Goster();

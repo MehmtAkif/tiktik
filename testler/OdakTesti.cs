@@ -1,4 +1,4 @@
-// Odak sayacı: başlatma, süre, haber, mola, yeni tur ve masadaki görünüş.
+﻿// Odak sayacı: başlatma, süre, haber, mola, yeni tur ve masadaki görünüş.
 // G: özel alanı okur, S: yazar, C: özel işlevi çağırır, De: sonucu yazar.
 using System;
 using System.IO;
@@ -92,7 +92,7 @@ public static class OdakTesti
         Tiktik.DenemeSaati = () => an;
         string veri = Path.Combine(dir, "veri");
         Directory.CreateDirectory(veri);
-        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"kiyafet\":\"yok\",\"tiktikRengi\":\"lila\",\"karakter\":\"kulakli\"}");
+        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"kiyafet\":\"yok\",\"tiktikRengi\":\"lila\"}");
         var w = new Widget(veri);
         w.Goster();
         t = (Tiktik)WG(w, "tiktik");

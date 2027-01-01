@@ -55,7 +55,6 @@ public class Ayar
     public string dil { get; set; }          // "windows", "tr", "en"
     public bool dans { get; set; }           // müzikte dans etsin mi
     public bool hatirlat { get; set; }       // su ve esneme hatırlatsın mı
-    public string karakter { get; set; }     // "kulakli" ya da "eski" (Karakter.cs)
     public string tiktikRengi { get; set; }  // Karakter.Renkler'deki anahtar
     public string ad { get; set; }           // kullanıcının verdiği ad; boşsa Tiktik
     public string kiyafet { get; set; }      // "" her gün değişir, "yok" çıplak, yoksa Kiyafet.Ad
@@ -66,7 +65,7 @@ public class Ayar
     public int kostumBitki { get; set; }     // haberi verilen son kostümün bitki sayısı (Kostum.cs)
     public string sonKart { get; set; }      // görülen son hafta kartının pazartesisi
     public string kisayol { get; set; }      // hızlı iş ekleme: "bosluk" (Ctrl+Shift+Boşluk), "t" (Alt+Shift+T) ya da "yok"
-    public Ayar() { kisayol = "bosluk"; gorunum = dil = "windows"; dolassin = dans = hatirlat = true; karakter = "eski"; tiktikRengi = "lila"; ad = kiyafet = ""; odakDk = 25; molaDk = 5; uzunMolaDk = 15; odakSes = true; }
+    public Ayar() { kisayol = "bosluk"; gorunum = dil = "windows"; dolassin = dans = hatirlat = true; tiktikRengi = "lila"; ad = kiyafet = ""; odakDk = 25; molaDk = 5; uzunMolaDk = 15; odakSes = true; }
 }
 
 public static class Program

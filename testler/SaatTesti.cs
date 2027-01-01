@@ -127,7 +127,7 @@ public static class SaatTesti
     {
         Yazilislar();
         string veri = Path.Combine(dir, "veri"); Directory.CreateDirectory(veri); dosya = Path.Combine(veri, "gorevler.json");
-        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\",\"karakter\":\"kulakli\",\"dolassin\":false}");
+        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\",\"dolassin\":false}");
         File.WriteAllText(dosya, "{\"gorevler\":[{\"id\":\"a\",\"metin\":\"Ödevi bitir\",\"not\":\"Okul\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-05\"},{\"id\":\"k\",\"metin\":\"Kargoyu al\",\"saat\":\"13:00\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-05\"},{\"id\":\"d\",\"metin\":\"Dünkü iş\",\"saat\":\"12:00\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-04\"}]}");
         w = new Widget(veri); w.Goster(); t = w.Maskot; Yere();
         var p = (Window)G(w, "pencere"); var yeni = (TextBox)G(w, "yeni");

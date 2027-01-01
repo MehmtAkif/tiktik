@@ -77,7 +77,7 @@ public static class RutinTesti
     static void Calis()
     {
         string veri = Path.Combine(dir, "veri"); Directory.CreateDirectory(veri); string dosya = Path.Combine(veri, "gorevler.json");
-        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\",\"karakter\":\"kulakli\",\"dolassin\":false}");
+        File.WriteAllText(Path.Combine(veri, "ayarlar.json"), "{\"dil\":\"tr\",\"gorunum\":\"koyu\",\"kiyafet\":\"yok\",\"dolassin\":false}");
         File.WriteAllText(dosya, "{\"gorevler\":[{\"id\":\"b\",\"metin\":\"Fizik çalış\",\"not\":\"Okul\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-05\"},{\"id\":\"d\",\"metin\":\"Ödevi bitir\",\"tekrar\":\"yok\",\"tarih\":\"2027-01-05\"}]}");
         var w = new Widget(veri); w.Goster(); Bekle(0.6);
         var p = (Window)G(w, "pencere"); var yeni = (TextBox)G(w, "yeni");
